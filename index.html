@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="mono">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoteBook — CSES+CF Tracker&amp;Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   THEMES: MONO (DEFAULT ASTA B&W), NOIR, CATPPUCCIN, NORD
+   ========================================================================== */
+:root, [data-theme="mono"] {
+  --bg: #000000;
+  --surf: #0a0a0a;
+  --surf-hi: #141414;
+  --fg: #ffffff;
+  --muted: #8a8a8a;
+  --inv-bg: #ffffff;
+  --inv-fg: #000000;
+  --bdr: #333333;
+  --bdr-hi: #ffffff;
+  --acc: #ffffff;
+  --ok: #ffffff;
+  --warn: #ffffff;
+  --err: #ffffff;
+  --tag-bg: #141414;
+}
+[data-theme="noir"] {
+  --bg: #0a0c0e;
+  --surf: #111418;
+  --surf-hi: #181d23;
+  --fg: #e6edf3;
+  --muted: #7d8590;
+  --inv-bg: #39d353;
+  --inv-fg: #0a0c0e;
+  --bdr: #2b323b;
+  --bdr-hi: #39d353;
+  --acc: #39d353;
+  --ok: #39d353;
+  --warn: #d29922;
+  --err: #f85149;
+  --tag-bg: #161b22;
+}
+[data-theme="catppuccin"] {
+  --bg: #1e1e2e;
+  --surf: #181825;
+  --surf-hi: #252538;
+  --fg: #cdd6f4;
+  --muted: #7f849c;
+  --inv-bg: #89b4fa;
+  --inv-fg: #11111b;
+  --bdr: #45475a;
+  --bdr-hi: #89b4fa;
+  --acc: #89b4fa;
+  --ok: #a6e3a1;
+  --warn: #f9e2af;
+  --err: #f38ba8;
+  --tag-bg: #313244;
+}
+[data-theme="nord"] {
+  --bg: #2e3440;
+  --surf: #242933;
+  --surf-hi: #353c4a;
+  --fg: #eceff4;
+  --muted: #818da3;
+  --inv-bg: #88c0d0;
+  --inv-fg: #242933;
+  --bdr: #4c566a;
+  --bdr-hi: #88c0d0;
+  --acc: #88c0d0;
+  --ok: #a3be8c;
+  --warn: #ebcb8b;
+  --err: #bf616a;
+  --tag-bg: #3b4252;
+}
+
+/* ==========================================================================
+   ASTA + WEBTUI STRICT BASE (0PX RADIUS, JETBRAINS MONO, NO LIGATURES/BLUR)
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; border-radius: 0 !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: var(--bg); color: var(--fg);
+  font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+  font-variant-ligatures: none;
+  font-size: 12.5px; line-height: 1.45;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--acc); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select, textarea {
+  font: inherit; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--bdr); outline: none;
+}
+button {
+  cursor: pointer; padding: 3px 8px; background: var(--surf);
+  text-transform: uppercase; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap;
+}
+button:hover { border-color: var(--bdr-hi); background: var(--surf-hi); }
+button.btn-hi { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+button.btn-hi:hover { opacity: 0.88; }
+button.btn-err { border-color: var(--err); color: var(--err); }
+button.btn-err:hover { background: var(--err); color: var(--bg); }
+input:focus, select:focus, textarea:focus { border-color: var(--bdr-hi); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bdr); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+
+/* ==========================================================================
+   APP SHELL: TOPBAR + 3-PANE WORKSPACE + KEYBIND FOOTER
+   ========================================================================== */
+.app { display: flex; flex-direction: column; height: 100vh; padding: 8px; gap: 8px; }
+
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 6px 10px;
+  background: var(--surf); border: 2px solid var(--bdr);
+  flex-shrink: 0;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-name { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.theme-sw { display: inline-flex; border: 1px solid var(--bdr); }
+.theme-sw button { border: none; border-right: 1px solid var(--bdr); padding: 3px 7px; background: var(--bg); color: var(--muted); font-size: 10.5px; }
+.theme-sw button:last-child { border-right: none; }
+.theme-sw button.active { background: var(--inv-bg); color: var(--inv-fg); }
+
+.live-pill {
+  padding: 3px 8px; border: 1px solid var(--warn); color: var(--warn);
+  font-size: 11px; font-weight: 700; cursor: pointer; background: var(--bg);
+}
+.live-pill:hover { background: var(--warn); color: var(--bg); }
+
+.workspace {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: 256px minmax(360px, 1fr) 440px;
+  gap: 8px;
+}
+
+.pane {
+  position: relative; display: flex; flex-direction: column; min-height: 0;
+  background: var(--surf); border: 2px solid var(--bdr);
+  padding-top: 8px;
+}
+.pane:focus-within { border-color: var(--bdr-hi); }
+.pane-title {
+  position: absolute; top: -10px; left: 10px;
+  background: var(--bg); padding: 0 6px;
+  font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--muted);
+}
+.pane:focus-within > .pane-title { color: var(--fg); }
+.pane-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+
+/* ==========================================================================
+   LEFT PANE: NAVIGATION TREE, UPCOMING CONTESTS WIDGET, STATS
+   ========================================================================== */
+.nav-wrap { padding: 4px 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  width: 100%; justify-content: space-between; text-transform: none;
+  border: 1px solid transparent; background: transparent;
+  padding: 3px 6px; font-size: 12px; font-weight: 500; color: var(--fg); text-align: left;
+}
+.nav-item:hover { background: var(--surf-hi); border-color: var(--bdr); }
+.nav-item.active { background: var(--inv-bg); color: var(--inv-fg); font-weight: 800; }
+.nav-item.active .nav-cnt { color: var(--inv-fg); }
+.nav-cnt { font-size: 10.5px; color: var(--muted); }
+.nav-hdr {
+  width: 100%; justify-content: space-between; padding: 4px 6px;
+  background: var(--bg); border: 1px solid var(--bdr); color: var(--fg);
+  font-size: 11px; font-weight: 800; margin-top: 4px;
+}
+.nav-sub { padding-left: 4px; font-size: 11.5px; }
+.nav-div { color: var(--bdr); text-align: center; font-size: 11px; user-select: none; margin: 4px 0; overflow: hidden; }
+
+.cf-widget {
+  margin: 6px; border: 1px solid var(--bdr); background: var(--bg);
+  display: flex; flex-direction: column;
+}
+.cf-w-hd {
+  padding: 4px 6px; border-bottom: 1px solid var(--bdr); background: var(--surf);
+  display: flex; justify-content: space-between; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
+}
+.cf-w-acts { display: flex; gap: 3px; align-items: center; }
+.cf-w-acts button { padding: 1px 4px; font-size: 9.5px; }
+.cf-w-body { padding: 5px 6px; display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
+.cf-c-item { border-bottom: 1px solid var(--bdr); padding-bottom: 5px; display: flex; flex-direction: column; gap: 2px; }
+.cf-c-item:last-child { border-bottom: none; padding-bottom: 0; }
+.cf-c-name { font-weight: 700; font-size: 11px; line-height: 1.3; }
+.cf-c-cd { font-weight: 800; color: var(--ok); font-size: 11px; }
+.cf-c-cd.live { color: var(--warn); }
+.cf-c-meta { font-size: 10px; color: var(--muted); display: flex; justify-content: space-between; }
+.cf-c-links { display: flex; gap: 8px; font-size: 10px; font-weight: 700; margin-top: 1px; }
+.cf-badge { font-size: 9px; padding: 0 3px; border: 1px solid var(--bdr); color: var(--muted); }
+
+.stats-box {
+  margin: 6px; padding: 6px 8px; border: 1px solid var(--bdr); background: var(--bg);
+  font-size: 11px; display: flex; flex-direction: column; gap: 4px;
+}
+.stats-row { display: flex; justify-content: space-between; }
+.heatmap { font-size: 11px; letter-spacing: 0.5px; color: var(--ok); word-break: break-all; line-height: 1.2; }
+
+/* ==========================================================================
+   CENTER PANE: SEARCH, FILTERS, PROBLEM LIST
+   ========================================================================== */
+.list-tb {
+  padding: 6px 8px; border-bottom: 1px solid var(--bdr);
+  display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+}
+.search-row { display: flex; gap: 6px; }
+.search-row input { flex: 1; padding: 4px 8px; font-size: 12px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.f-btn { padding: 2px 7px; font-size: 10px; color: var(--muted); background: var(--bg); }
+.f-btn.active { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+
+.prob-row {
+  display: grid;
+  grid-template-columns: 34px 60px minmax(0, 1fr) auto;
+  align-items: center; gap: 6px;
+  padding: 4px 8px; border-bottom: 1px solid var(--bdr);
+  cursor: pointer; user-select: none;
+}
+.prob-row:hover { background: var(--surf-hi); }
+.prob-row.selected { background: var(--surf-hi); border-left: 3px solid var(--bdr-hi); padding-left: 5px; }
+
+.t-chk {
+  font-weight: 800; color: var(--muted); padding: 0; background: transparent; border: none; font-size: 12px;
+}
+.t-chk.on { color: var(--ok); }
+.p-id { font-size: 11px; color: var(--muted); font-weight: 700; }
+.p-main { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.p-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
+.p-badge { font-size: 10px; padding: 0 4px; border: 1px solid var(--bdr); color: var(--muted); flex-shrink: 0; }
+.p-note-mk { font-size: 11px; color: var(--acc); font-weight: 800; flex-shrink: 0; }
+
+.p-ops { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.t-bm {
+  background: transparent; border: none; padding: 0 2px;
+  font-size: 19px; line-height: 1; color: var(--muted);
+}
+.t-bm:hover { background: transparent; color: var(--fg); }
+.t-bm.on { color: var(--warn); }
+
+.pill-btn {
+  padding: 1px 5px; font-size: 10px; font-weight: 700;
+  border: 1px solid var(--bdr); background: transparent; color: var(--muted);
+}
+.pill-btn:hover { border-color: var(--bdr-hi); color: var(--fg); }
+.pill-btn.on-solo { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+.pill-btn.on-edit { background: var(--acc); color: var(--bg); border-color: var(--acc); }
+.pill-btn.on-rev { background: var(--warn); color: var(--bg); border-color: var(--warn); }
+[data-theme="mono"] .pill-btn.on-edit,
+[data-theme="mono"] .pill-btn.on-rev { background: #ffffff; color: #000000; border-color: #ffffff; }
+
+.empty-msg { padding: 28px 14px; text-align: center; color: var(--muted); font-size: 12px; }
+
+/* ==========================================================================
+   RIGHT PANE: INSPECTOR (LINKS, STATEMENT, NOTEBOOK, SPLIT)
+   ========================================================================== */
+.insp-hd {
+  padding: 8px 10px; border-bottom: 1px solid var(--bdr);
+  display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+}
+.insp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.insp-title { font-size: 13.5px; font-weight: 800; word-break: break-word; }
+.insp-meta { font-size: 11px; color: var(--muted); }
+.insp-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.insp-bm { font-size: 22px; line-height: 1; background: transparent; border: none; padding: 0 2px; color: var(--muted); }
+.insp-bm.on { color: var(--warn); }
+
+.ext-bar {
+  padding: 5px 10px; border-bottom: 1px solid var(--bdr); background: var(--bg);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.mode-tabs {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  border-bottom: 1px solid var(--bdr); flex-shrink: 0;
+}
+.mode-tabs button {
+  border: none; border-right: 1px solid var(--bdr); padding: 5px 6px;
+  justify-content: center; background: var(--bg); color: var(--muted); font-size: 11px;
+}
+.mode-tabs button:last-child { border-right: none; }
+.mode-tabs button.active { background: var(--inv-bg); color: var(--inv-fg); }
+
+.insp-content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+
+.stmt-sec { padding: 10px; border-bottom: 2px solid var(--bdr); display: flex; flex-direction: column; gap: 8px; }
+.stmt-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 6px 8px; border: 1px solid var(--bdr); background: var(--bg); font-size: 11px;
+}
+.stmt-box {
+  padding: 8px; border: 1px solid var(--bdr); background: var(--bg);
+  font-size: 12px; line-height: 1.5; white-space: pre-wrap;
+}
+.stmt-full {
+  padding: 8px; border: 1px solid var(--bdr-hi); background: var(--bg);
+  font-size: 11.5px; line-height: 1.5; white-space: pre-wrap; max-height: 320px; overflow-y: auto;
+}
+.sec-lbl {
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+}
+
+.nb-sec { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.tm-bar {
+  padding: 6px 8px; border: 1px solid var(--bdr); background: var(--bg);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+}
+.tm-clk { font-size: 16px; font-weight: 800; letter-spacing: 0.06em; }
+.tm-clk.warn { color: var(--warn); }
+.tm-clk.zero { color: var(--err); }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field input, .field textarea { width: 100%; padding: 6px 8px; font-size: 12px; resize: vertical; }
+.field textarea { min-height: 58px; }
+.field textarea.code-box { min-height: 140px; tab-size: 2; white-space: pre; overflow-x: auto; }
+
+/* ==========================================================================
+   BOTTOM KEYBIND FOOTER BAR
+   ========================================================================== */
+.footer-bar {
+  padding: 4px 10px; background: var(--surf); border: 1px solid var(--bdr);
+  font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow-x: auto;
+  flex-shrink: 0;
+}
+.footer-bar b { color: var(--fg); }
+
+/* ==========================================================================
+   ASTA MODALS (2PX SOLID BORDER + 5PX 5PX 0 HARD OFFSET SHADOW)
+   ========================================================================== */
+.modal-bg {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px; z-index: 100;
+}
+.modal {
+  width: min(680px, 100%); max-height: 90vh;
+  background: var(--bg); border: 2px solid var(--bdr-hi);
+  box-shadow: 5px 5px 0 var(--bdr-hi);
+  display: flex; flex-direction: column;
+}
+.modal-hd {
+  padding: 8px 12px; border-bottom: 2px solid var(--bdr); background: var(--surf);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-hd h2 { margin: 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.modal-bd { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.modal-ft {
+  padding: 8px 12px; border-top: 1px solid var(--bdr); background: var(--surf);
+  display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+}
+.box-sec { border: 1px solid var(--bdr); padding: 8px 10px; background: var(--surf); display: flex; flex-direction: column; gap: 6px; }
+.chk-wrap { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 12px; }
+.chk-wrap label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.chk-wrap input { accent-color: var(--inv-bg); cursor: pointer; }
+.pick-out { border: 2px solid var(--bdr-hi); padding: 10px; background: var(--surf-hi); display: flex; flex-direction: column; gap: 8px; }
+.confirm-strip { border: 2px solid var(--err); padding: 8px 10px; background: var(--bg); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+.toast {
+  position: fixed; bottom: 36px; right: 14px; z-index: 200;
+  background: var(--bg); border: 2px solid var(--bdr-hi);
+  box-shadow: 4px 4px 0 var(--bdr-hi);
+  padding: 6px 12px; font-size: 11.5px; font-weight: 700; color: var(--fg);
+}
+
+@media (max-width: 1100px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; }
+  .workspace { grid-template-columns: 1fr; }
+  .pane { min-height: 280px; max-height: 68vh; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP HEADER BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">NoteBook</span>
+      <span class="brand-sub">CSES+CF Tracker&amp;Notebook</span>
+    </div>
+    <div class="top-actions">
+      <span class="live-pill hidden" id="liveTimerPill" title="Jump to active timer"></span>
+      <div class="theme-sw" id="themeSw">
+        <button data-t="mono" class="active">Mono</button>
+        <button data-t="noir">Noir</button>
+        <button data-t="catppuccin">Catppuccin</button>
+        <button data-t="nord">Nord</button>
+      </div>
+      <button data-cmd="contests">[c] Contests</button>
+      <button data-cmd="random">[r] Random</button>
+      <button data-cmd="sync">[s] CF Sync</button>
+      <button data-cmd="add">[+] Add</button>
+      <button data-cmd="md">[m] Export MD</button>
+      <button data-cmd="data">[d] Data</button>
+    </div>
+  </header>
+
+  <!-- 3-PANE WEBTUI WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT PANE: NAVIGATION + UPCOMING CONTESTS + STATS -->
+    <aside class="pane">
+      <span class="pane-title">Navigation</span>
+      <div class="pane-scroll">
+        <div class="nav-wrap" id="navTree"></div>
+
+        <!-- AUTO-UPDATING UPCOMING CF CONTESTS WIDGET -->
+        <div class="cf-widget">
+          <div class="cf-w-hd">
+            <span>UPCOMING CF</span>
+            <div class="cf-w-acts">
+              <span class="cf-badge" id="cfWStatus">...</span>
+              <button type="button" id="cfWModeBtn">DIV2/3</button>
+              <button type="button" id="cfWRefBtn" title="Refresh">↻</button>
+            </div>
+          </div>
+          <div class="cf-w-body" id="cfWBody">
+            <span class="muted">Loading contests...</span>
+          </div>
+        </div>
+
+        <!-- COMPACT STATS & 30-DAY HEATMAP -->
+        <div class="stats-box">
+          <div class="stats-row"><span>SOLVED</span><b id="stSolved">0/423</b></div>
+          <div class="stats-row"><span>SOLO RATE</span><b id="stSolo">0%</b></div>
+          <div class="stats-row"><span>REV / ★</span><b id="stRevBm">0 / 0</b></div>
+          <div class="heatmap" id="asciiHeat" title="30-day solve activity"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANE: PROBLEMS LIST -->
+    <section class="pane">
+      <span class="pane-title" id="centerTitle">All</span>
+      <div class="list-tb">
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="/ search id, title, tags, statement, notes...">
+          <button type="button" id="btnClrSearch">CLR</button>
+        </div>
+        <div class="filter-row" id="filterBar">
+          <button class="f-btn active" data-f="ALL">ALL</button>
+          <button class="f-btn" data-f="TODO">TODO</button>
+          <button class="f-btn" data-f="DONE">DONE</button>
+          <button class="f-btn" data-f="SOLO">SOLO</button>
+          <button class="f-btn" data-f="EDIT">EDIT</button>
+          <button class="f-btn" data-f="REV">REV</button>
+          <button class="f-btn" data-f="BM">★</button>
+        </div>
+      </div>
+      <div class="pane-scroll" id="probList"></div>
+    </section>
+
+    <!-- RIGHT PANE: INSPECTOR -->
+    <section class="pane">
+      <span class="pane-title">Inspector</span>
+      <div id="inspEmpty" class="empty-msg">Select a problem to view statement, constraints, and notebook.</div>
+      <div id="inspWrap" class="hidden" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+        <div class="insp-hd">
+          <div class="insp-top">
+            <div style="min-width:0;">
+              <div class="insp-title" id="inspTitle"></div>
+              <div class="insp-meta" id="inspMeta"></div>
+            </div>
+            <button type="button" id="inspDelBtn" class="btn-err hidden">DEL</button>
+          </div>
+          <div class="insp-ctrl" id="inspCtrl"></div>
+        </div>
+
+        <div class="ext-bar">
+          <a id="lnkProb" href="#" target="_blank" rel="noopener"><button type="button">[↗ PROBLEM]</button></a>
+          <a id="lnkSub" href="#" target="_blank" rel="noopener"><button type="button" class="btn-hi">[⚡ SUBMIT]</button></a>
+          <button type="button" id="btnFetchFull">[↓ FETCH FULL]</button>
+          <button type="button" id="btnClrCache" class="hidden">[CLR CACHE]</button>
+          <span id="fetchStat" class="muted" style="font-size:10px; margin-left:auto;"></span>
+        </div>
+
+        <div class="mode-tabs" id="modeTabs">
+          <button data-m="stmt">[1] STATEMENT</button>
+          <button data-m="nb">[2] NOTEBOOK</button>
+          <button data-m="split" class="active">[3] SPLIT</button>
+        </div>
+
+        <div class="insp-content">
+          <!-- STATEMENT & CONSTRAINTS PANEL -->
+          <div id="pnlStmt" class="stmt-sec">
+            <div class="stmt-grid">
+              <div><span class="muted">LIMITS:</span> <b id="stLimits"></b></div>
+              <div><span class="muted">TAGS:</span> <span id="stTags"></span></div>
+            </div>
+            <div class="sec-lbl"><span>Problem Statement / Task Summary</span></div>
+            <div class="stmt-box" id="stSummary"></div>
+            <div class="sec-lbl"><span>Constraints</span></div>
+            <div class="stmt-box" id="stConstraints"></div>
+            <div id="stCustomEdit" class="field hidden">
+              <div class="sec-lbl"><span>Edit Custom Statement / Constraints</span></div>
+              <textarea id="fCustStmt" placeholder="Add or edit statement notes for this custom problem..."></textarea>
+            </div>
+            <div id="stFullWrap" class="hidden">
+              <div class="sec-lbl" style="margin-bottom:4px;"><span>Fetched Official Statement (Cached)</span></div>
+              <div class="stmt-full" id="stFullBody"></div>
+            </div>
+          </div>
+
+          <!-- NOTEBOOK PANEL -->
+          <div id="pnlNb" class="nb-sec">
+            <div class="tm-bar">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="tm-clk" id="tmClk">30:00</span>
+                <button type="button" id="tmModeBtn">CD</button>
+              </div>
+              <div style="display:flex; gap:4px;">
+                <button type="button" id="tmStartBtn" class="btn-hi">START</button>
+                <button type="button" id="tmResetBtn">RST</button>
+                <button type="button" id="tmPlus5Btn">+5M</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="sec-lbl"><span>Key Idea / Observation</span><span id="saveStat">SAVED</span></div>
+              <textarea id="fIdea" placeholder="Core observation that unlocks the problem..."></textarea>
+            </div>
+            <div class="field">
+              <div class="sec-lbl"><span>Bugs &amp; Edge Cases</span></div>
+              <textarea id="fBugs" placeholder="Overflow, n=1, modulo, TLE trap..."></textarea>
+            </div>
+            <div class="field">
+              <div class="sec-lbl"><span>Time / Space Complexity</span></div>
+              <input type="text" id="fComp" placeholder="O(N log N) time / O(N) space">
+            </div>
+            <div class="field">
+              <div class="sec-lbl"><span>Custom Tags (comma-separated)</span></div>
+              <input type="text" id="fTags" placeholder="greedy, dp, binary-search">
+            </div>
+            <div class="field">
+              <div class="sec-lbl"><span>C++ Solution / Template</span><button type="button" id="btnCopyCode">[COPY]</button></div>
+              <textarea id="fCode" class="code-box" spellcheck="false" placeholder="// Tab inserts 2 spaces"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM 1-LINE KEYBIND FOOTER BAR -->
+  <footer class="footer-bar">
+    <b>[/]</b> Search &nbsp; <b>[j/k]</b> Move &nbsp; <b>[x]</b> Done &nbsp; <b>[b]</b> Star &nbsp; <b>[e]</b> Edit &nbsp; <b>[v]</b> Revisit &nbsp; <b>[1/2/3]</b> View &nbsp; <b>[r]</b> Random &nbsp; <b>[c]</b> Contests &nbsp; <b>[s]</b> Sync &nbsp; <b>[m]</b> MD &nbsp; <b>[d]</b> Data
+  </footer>
+</div>
+
+<!-- ASTA MODAL HOST -->
+<div class="modal-bg hidden" id="modalBg">
+  <div class="modal">
+    <div class="modal-hd">
+      <h2 id="modalTitle">Modal</h2>
+      <button type="button" id="modalClose">[ESC] X</button>
+    </div>
+    <div class="modal-bd" id="modalBody"></div>
+    <div class="modal-ft" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. COMPLETE AUTHENTIC DATASETS
+        - 144 CSES Problems (Introductory -> Tree Algorithms)
+        - 279 CP-31 Problems (31 per rating, 800 -> 1600)
+     ========================================================================= */
+  const CSES_SECS = [
+    'Introductory', 'Sorting & Searching', 'Dynamic Programming',
+    'Graph Algorithms', 'Range Queries', 'Tree Algorithms'
+  ];
+  const CP31_RATS = [800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600];
+
+  // Format: [sec, id, title, summary, constraints]
+  const CSES_DATA = [
+    // 0: Introductory (19)
+    [0,1068,"Weird Algorithm","Simulate Collatz: if n is even divide by 2, else 3n+1 until n=1.","1s / 512MB | 1 <= n <= 10^6"],
+    [0,1083,"Missing Number","Given n-1 distinct numbers from 1..n, find the missing number.","1s / 512MB | 2 <= n <= 2*10^5"],
+    [0,1069,"Repetitions","Find the longest contiguous substring of identical DNA characters.","1s / 512MB | 1 <= |s| <= 10^6"],
+    [0,1094,"Increasing Array","Minimum single-element increments to make array non-decreasing.","1s / 512MB | 1 <= n <= 2*10^5, x_i <= 10^9"],
+    [0,1070,"Permutations","Construct a permutation of 1..n with no adjacent elements differing by 1.","1s / 512MB | 1 <= n <= 10^6"],
+    [0,1071,"Number Spiral","Find the value at row y, column x in an infinite number spiral.","1s / 512MB | t <= 10^5, 1 <= y,x <= 10^9"],
+    [0,1072,"Two Knights","For k=1..n, count ways to place two non-attacking knights on a k x k board.","1s / 512MB | 1 <= n <= 10^4"],
+    [0,1092,"Two Sets","Partition 1..n into two sets of equal sum, or report impossible.","1s / 512MB | 1 <= n <= 10^6"],
+    [0,1617,"Bit Strings","Count bit strings of length n modulo 10^9+7.","1s / 512MB | 1 <= n <= 10^6"],
+    [0,1618,"Trailing Zeros","Count trailing zeros in n!.","1s / 512MB | 1 <= n <= 10^9"],
+    [0,1754,"Coin Piles","Determine if two piles (a,b) can be emptied by removing (2,1) or (1,2).","1s / 512MB | t <= 10^5, 0 <= a,b <= 10^9"],
+    [0,1755,"Palindrome Reorder","Reorder string characters to form a palindrome if possible.","1s / 512MB | 1 <= |s| <= 10^6"],
+    [0,2205,"Gray Code","Print all 2^n bit strings so consecutive strings differ in exactly 1 bit.","1s / 512MB | 1 <= n <= 16"],
+    [0,2165,"Tower of Hanoi","Output minimum moves to transfer n disks from stack 1 to stack 3.","1s / 512MB | 1 <= n <= 16"],
+    [0,1622,"Creating Strings","Generate all distinct permutations of a string in alphabetical order.","1s / 512MB | 1 <= |s| <= 8"],
+    [0,1623,"Apple Division","Partition n apples into two groups minimizing weight difference.","1s / 512MB | 1 <= n <= 20, p_i <= 10^9"],
+    [0,1624,"Chessboard and Queens","Count ways to place 8 non-attacking queens on 8x8 board with reserved cells.","1s / 512MB | 8x8 grid"],
+    [0,2431,"Digit Queries","Find the k-th digit in the infinite string 123456789101112...","1s / 512MB | q <= 1000, k <= 10^18"],
+    [0,1625,"Grid Paths","Count 48-step paths from (1,1) to (7,1) visiting every cell of a 7x7 grid once.","1s / 512MB | 48-char pattern"],
+    // 1: Sorting & Searching (35)
+    [1,1621,"Distinct Numbers","Count the number of distinct values in an array.","1s / 512MB | n <= 2*10^5, x_i <= 10^9"],
+    [1,1084,"Apartments","Match applicants to apartments within tolerance k to maximize matches.","1s / 512MB | n,m <= 2*10^5, k <= 10^9"],
+    [1,1090,"Ferris Wheel","Minimum gondolas (capacity x, max 2 children each) for n children.","1s / 512MB | n <= 2*10^5, x <= 10^9"],
+    [1,1091,"Concert Tickets","For each customer max price, assign highest available ticket <= price.","1s / 512MB | n,m <= 2*10^5, h,t <= 10^9"],
+    [1,1619,"Restaurant Customers","Find maximum number of overlapping customer intervals.","1s / 512MB | n <= 2*10^5, a,b <= 10^9"],
+    [1,1629,"Movie Festival","Maximum number of non-overlapping movies you can watch completely.","1s / 512MB | n <= 2*10^5, a,b <= 10^9"],
+    [1,1640,"Sum of Two Values","Find two distinct indices whose values sum to x.","1s / 512MB | n <= 2*10^5, x <= 10^9"],
+    [1,1643,"Maximum Subarray Sum","Find maximum sum of a contiguous non-empty subarray.","1s / 512MB | n <= 2*10^5, |x_i| <= 10^9"],
+    [1,1074,"Stick Lengths","Minimum total cost to make all stick lengths equal.","1s / 512MB | n <= 2*10^5, p_i <= 10^9"],
+    [1,2183,"Missing Coin Sum","Smallest positive sum that cannot be formed by any subset of coins.","1s / 512MB | n <= 2*10^5, x_i <= 10^9"],
+    [1,2216,"Collecting Numbers","Count passes left-to-right needed to collect 1..n in order.","1s / 512MB | n <= 2*10^5"],
+    [1,2217,"Collecting Numbers II","Maintain pass count to collect 1..n after m element swaps.","1s / 512MB | n,m <= 2*10^5"],
+    [1,1141,"Playlist","Longest contiguous subarray with all distinct song IDs.","1s / 512MB | n <= 2*10^5, k_i <= 10^9"],
+    [1,1073,"Towers","Minimum number of strictly decreasing towers formed sequentially.","1s / 512MB | n <= 2*10^5, k_i <= 10^9"],
+    [1,1163,"Traffic Lights","After each light placement on [0,x], output longest passage without lights.","1s / 512MB | x <= 10^9, n <= 2*10^5"],
+    [1,2162,"Josephus Problem I","Print removal order of n children in a circle removing every 2nd child.","1s / 512MB | n <= 2*10^5"],
+    [1,2163,"Josephus Problem II","Print removal order of n children skipping k children each step.","1s / 512MB | n <= 2*10^5, k <= 10^9"],
+    [1,2168,"Nested Ranges Check","For each interval, check if it contains another and if another contains it.","1s / 512MB | n <= 2*10^5"],
+    [1,2169,"Nested Ranges Count","For each interval, count how many it contains and how many contain it.","1s / 512MB | n <= 2*10^5"],
+    [1,1164,"Room Allocation","Assign minimum hotel rooms to overlapping customer stays.","1s / 512MB | n <= 2*10^5"],
+    [1,1620,"Factory Machines","Minimum time for n machines to produce t products in parallel.","1s / 512MB | n <= 2*10^5, t,k_i <= 10^9"],
+    [1,1630,"Tasks and Deadlines","Order tasks (duration, deadline) to maximize sum of (deadline - finish).","1s / 512MB | n <= 2*10^5"],
+    [1,1631,"Reading Books","Minimum total time for two people to read all n books without conflict.","1s / 512MB | n <= 2*10^5, t_i <= 10^9"],
+    [1,1641,"Sum of Three Values","Find three distinct indices whose values sum to x.","1s / 512MB | n <= 5000, x <= 10^9"],
+    [1,1642,"Sum of Four Values","Find four distinct indices whose values sum to x.","1s / 512MB | n <= 1000, x <= 10^9"],
+    [1,1645,"Nearest Smaller Values","For each index, find nearest position to the left with strictly smaller value.","1s / 512MB | n <= 2*10^5"],
+    [1,1660,"Subarray Sums I","Count contiguous subarrays of positive integers with sum x.","1s / 512MB | n <= 2*10^5, x <= 10^9"],
+    [1,1661,"Subarray Sums II","Count contiguous subarrays (with negatives) summing to x.","1s / 512MB | n <= 2*10^5, |x_i| <= 10^9"],
+    [1,1662,"Subarray Divisibility","Count contiguous subarrays whose sum is divisible by n.","1s / 512MB | n <= 2*10^5, |a_i| <= 10^9"],
+    [1,2428,"Subarray Distinct Values","Count subarrays having at most k distinct values.","1s / 512MB | n <= 2*10^5, k <= n"],
+    [1,1085,"Array Division","Split array into k subarrays minimizing the maximum subarray sum.","1s / 512MB | n <= 2*10^5, x_i <= 10^9"],
+    [1,1076,"Sliding Window Median","Output the median of every contiguous window of size k.","1s / 512MB | n <= 2*10^5"],
+    [1,1077,"Sliding Window Cost","Minimum cost to equalize elements in every sliding window of size k.","1s / 512MB | n <= 2*10^5"],
+    [1,1632,"Movie Festival II","Maximum movies k club members can watch without overlap.","1s / 512MB | n,k <= 2*10^5"],
+    [1,1644,"Maximum Subarray Sum II","Maximum subarray sum with length between a and b.","1s / 512MB | n <= 2*10^5, 1 <= a <= b <= n"],
+    // 2: Dynamic Programming (19)
+    [2,1633,"Dice Combinations","Count ways to form sum n by throwing a 6-sided die (mod 10^9+7).","1s / 512MB | n <= 10^6"],
+    [2,1634,"Minimizing Coins","Minimum coins from given set to produce sum x.","1s / 512MB | n <= 100, x <= 10^6"],
+    [2,1635,"Coin Combinations I","Count ordered ways to produce sum x using given coins (mod 10^9+7).","1s / 512MB | n <= 100, x <= 10^6"],
+    [2,1636,"Coin Combinations II","Count unordered ways to produce sum x using given coins (mod 10^9+7).","1s / 512MB | n <= 100, x <= 10^6"],
+    [2,1637,"Removing Digits","Minimum steps to reduce n to 0 by subtracting one of its digits.","1s / 512MB | n <= 10^6"],
+    [2,1638,"Grid Paths","Count right/down paths on n x n grid avoiding traps (mod 10^9+7).","1s / 512MB | n <= 1000"],
+    [2,1158,"Book Shop","0/1 knapsack: maximize total pages within total price x.","1s / 512MB | n <= 1000, x <= 10^5"],
+    [2,1746,"Array Description","Count arrays matching pattern (0=wildcard) with |a_i - a_{i-1}| <= 1.","1s / 512MB | n <= 10^5, m <= 100"],
+    [2,2413,"Counting Towers","Count ways to build a 2 x n tower using rectangular blocks (mod 10^9+7).","1s / 512MB | t <= 100, n <= 10^6"],
+    [2,1639,"Edit Distance","Minimum insertions, deletions, or replacements to transform string A to B.","1s / 512MB | |A|,|B| <= 5000"],
+    [2,1744,"Rectangle Cutting","Minimum cuts to split an a x b rectangle into squares.","1s / 512MB | a,b <= 500"],
+    [2,1745,"Money Sums","Find all distinct sums achievable using a subset of n coins.","1s / 512MB | n <= 100, sum <= 10^5"],
+    [2,1097,"Removal Game","Max score for first player picking from either end of array optimally.","1s / 512MB | n <= 5000, |x_i| <= 10^9"],
+    [2,1093,"Two Sets II","Count ways to partition 1..n into two equal-sum sets (mod 10^9+7).","1s / 512MB | n <= 500"],
+    [2,1145,"Increasing Subsequence","Find length of longest strictly increasing subsequence.","1s / 512MB | n <= 2*10^5, x_i <= 10^9"],
+    [2,1140,"Projects","Weighted interval scheduling: maximize reward of non-overlapping projects.","1s / 512MB | n <= 2*10^5"],
+    [2,1653,"Elevator Rides","Minimum rides (weight limit x) to transport n people (bitmask DP).","1s / 512MB | n <= 20, x <= 10^9"],
+    [2,2181,"Counting Tilings","Count ways to tile an n x m grid with 1x2 and 2x1 dominoes.","1s / 512MB | n <= 10, m <= 1000"],
+    [2,2220,"Counting Numbers","Count integers in [a,b] with no two adjacent equal digits.","1s / 512MB | 0 <= a <= b <= 10^18"],
+    // 3: Graph Algorithms (36)
+    [3,1192,"Counting Rooms","Count connected floor components in an n x m grid.","1s / 512MB | n,m <= 1000"],
+    [3,1193,"Labyrinth","Shortest path from A to B in a grid and reconstruct direction string.","1s / 512MB | n,m <= 1000"],
+    [3,1666,"Building Roads","Minimum edges to connect all components; output the new roads.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1667,"Message Route","Shortest unweighted path from node 1 to n.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1668,"Building Teams","2-color an undirected graph (bipartite check).","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1669,"Round Trip","Find any cycle of length >= 3 in an undirected graph.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1194,"Monsters","Reach grid boundary before any monster reaches your cell.","1s / 512MB | n,m <= 1000"],
+    [3,1671,"Shortest Routes I","Single-source shortest paths from node 1 (non-negative weights, Dijkstra).","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1672,"Shortest Routes II","All-pairs shortest paths (Floyd-Warshall) with q queries.","1s / 512MB | n <= 500, q <= 10^5"],
+    [3,1673,"High Score","Longest path 1->n in directed weighted graph; detect positive cycle on path.","1s / 512MB | n <= 2500, m <= 5000"],
+    [3,1195,"Flight Discount","Shortest path 1->n with one edge weight halved (floor).","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1197,"Cycle Finding","Find and print a negative weight cycle in a directed graph.","1s / 512MB | n <= 2500, m <= 5000"],
+    [3,1196,"Flight Routes","Find k shortest paths from 1 to n (revisiting nodes allowed).","1s / 512MB | n <= 10^5, m <= 2*10^5, k <= 10"],
+    [3,1678,"Round Trip II","Find any directed cycle in a directed graph.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1679,"Course Schedule","Topological sort of a directed graph, or report IMPOSSIBLE.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1680,"Longest Flight Route","Longest path (max nodes) from 1 to n in a DAG.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1681,"Game Routes","Count directed paths from 1 to n in a DAG (mod 10^9+7).","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1202,"Investigation","Min cost 1->n, count of min-cost paths, min/max edges on min-cost paths.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1750,"Planets Queries I","Functional graph: find node reached from x after k steps (binary lifting).","1s / 512MB | n,q <= 2*10^5, k <= 10^9"],
+    [3,1160,"Planets Queries II","Functional graph: minimum steps from a to b, or -1.","1s / 512MB | n,q <= 2*10^5"],
+    [3,1751,"Planets Cycles","Functional graph: for each node, steps until revisiting a node.","1s / 512MB | n <= 2*10^5"],
+    [3,1675,"Road Reparation","Minimum Spanning Tree total weight, or IMPOSSIBLE.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1676,"Road Construction","DSU: after each edge, print component count and largest component size.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1682,"Flight Routes Check","Check if directed graph is strongly connected; else print unreachable pair.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1683,"Planets and Kingdoms","Decompose directed graph into Strongly Connected Components.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1684,"Giant Pizza","2-SAT problem: find valid topping assignment or report IMPOSSIBLE.","1s / 512MB | n,m <= 10^5"],
+    [3,1686,"Coin Collector","Maximum coins collected along any walk in a directed graph (SCC + DAG DP).","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1691,"Mail Delivery","Find an Eulerian circuit starting and ending at node 1 (undirected).","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1692,"De Bruijn Sequence","Minimum-length binary string containing every n-bit substring.","1s / 512MB | 1 <= n <= 15"],
+    [3,1693,"Teleporters Path","Find a directed Eulerian path from node 1 to node n.","1s / 512MB | n <= 10^5, m <= 2*10^5"],
+    [3,1690,"Hamiltonian Flights","Count Hamiltonian paths from 1 to n (bitmask DP, mod 10^9+7).","1s / 512MB | n <= 20, m <= n^2"],
+    [3,1689,"Knight's Tour","Find a valid 8x8 knight's tour from given start cell (Warnsdorff's rule).","1s / 512MB | 8x8 board"],
+    [3,1694,"Download Speed","Maximum flow from node 1 to n in a directed network.","1s / 512MB | n <= 500, m <= 1000"],
+    [3,1695,"Police Chase","Minimum edge cut separating node 1 and node n.","1s / 512MB | n <= 500, m <= 1000"],
+    [3,1696,"School Dance","Maximum bipartite matching between boys and girls.","1s / 512MB | n,m <= 500, k <= 1000"],
+    [3,1711,"Distinct Routes","Maximum edge-disjoint paths from 1 to n and print all paths.","1s / 512MB | n <= 500, m <= 1000"],
+    // 4: Range Queries (19)
+    [4,1646,"Static Range Sum Queries","Answer range sum [a,b] queries on a static array.","1s / 512MB | n,q <= 2*10^5"],
+    [4,1647,"Static Range Minimum Queries","Answer range minimum [a,b] queries on a static array (Sparse Table).","1s / 512MB | n,q <= 2*10^5"],
+    [4,1648,"Dynamic Range Sum Queries","Point update + range sum queries (Fenwick / Segment Tree).","1s / 512MB | n,q <= 2*10^5"],
+    [4,1649,"Dynamic Range Minimum Queries","Point update + range minimum queries (Segment Tree).","1s / 512MB | n,q <= 2*10^5"],
+    [4,1650,"Range Xor Queries","Answer range XOR [a,b] queries on a static array.","1s / 512MB | n,q <= 2*10^5"],
+    [4,1651,"Range Update Queries","Range add [a,b] + point value queries.","1s / 512MB | n,q <= 2*10^5"],
+    [4,1652,"Forest Queries","2D static prefix sum queries for trees in a subrectangle.","1s / 512MB | n <= 1000, q <= 2*10^5"],
+    [4,1143,"Hotel Queries","Find first index with value >= r and subtract r (SegTree walk).","1s / 512MB | n,m <= 2*10^5"],
+    [4,1749,"List Removals","Remove and print the p_i-th remaining element (BIT / OST).","1s / 512MB | n <= 2*10^5"],
+    [4,1144,"Salary Queries","Point update salary + count employees with salary in [a,b].","1s / 512MB | n,q <= 2*10^5"],
+    [4,2166,"Prefix Sum Queries","Point update + maximum prefix sum in range [a,b].","1s / 512MB | n,q <= 2*10^5"],
+    [4,2206,"Pizzeria Queries","Point update price + min(p_i + |i-k|) query.","1s / 512MB | n,q <= 2*10^5"],
+    [4,1190,"Subarray Sum Queries","Point update + maximum subarray sum of whole array.","1s / 512MB | n,m <= 2*10^5"],
+    [4,1734,"Distinct Values Queries","Count distinct values in range [a,b] (offline BIT / Mo's).","1s / 512MB | n,q <= 2*10^5"],
+    [4,2416,"Increasing Array Queries","Min increments to make subarray [a,b] non-decreasing.","1s / 512MB | n,q <= 2*10^5"],
+    [4,1739,"Forest Queries II","2D Fenwick Tree: toggle cell and query subrectangle sum.","1s / 512MB | n <= 1000, q <= 2*10^5"],
+    [4,1735,"Range Updates and Sums","Lazy SegTree: range add, range set, range sum.","1s / 512MB | n,q <= 2*10^5"],
+    [4,1736,"Polynomial Queries","Lazy SegTree: add 1,2,3... to range [a,b] and query range sum.","1s / 512MB | n,q <= 2*10^5"],
+    [4,1737,"Range Queries and Copies","Persistent Segment Tree: point update, range sum, copy array.","1s / 512MB | n,q <= 2*10^5"],
+    // 5: Tree Algorithms (16)
+    [5,1674,"Subordinates","Compute subtree size minus 1 for every node in a rooted tree.","1s / 512MB | n <= 2*10^5"],
+    [5,1130,"Tree Matching","Maximum cardinality matching in a tree.","1s / 512MB | n <= 2*10^5"],
+    [5,1131,"Tree Diameter","Longest path between any two nodes in a tree.","1s / 512MB | n <= 2*10^5"],
+    [5,1132,"Tree Distances I","For every node, find maximum distance to any other node.","1s / 512MB | n <= 2*10^5"],
+    [5,1133,"Tree Distances II","For every node, find sum of distances to all other nodes (rerooting DP).","1s / 512MB | n <= 2*10^5"],
+    [5,1687,"Company Queries I","Find the k-th ancestor of node x in a rooted tree (binary lifting).","1s / 512MB | n,q <= 2*10^5"],
+    [5,1688,"Company Queries II","Lowest Common Ancestor (LCA) of two nodes a and b.","1s / 512MB | n,q <= 2*10^5"],
+    [5,1135,"Distance Queries","Distance between nodes a and b in an unrooted tree.","1s / 512MB | n,q <= 2*10^5"],
+    [5,1136,"Counting Paths","Add +1 along m tree paths and output final count per node (tree diff).","1s / 512MB | n,m <= 2*10^5"],
+    [5,1137,"Subtree Queries","Point update node value + subtree sum query (Euler Tour + BIT).","1s / 512MB | n,q <= 2*10^5"],
+    [5,1138,"Path Queries","Point update node value + root-to-node path sum query.","1s / 512MB | n,q <= 2*10^5"],
+    [5,2134,"Path Queries II","Point update + maximum value on path a..b (HLD).","1s / 512MB | n,q <= 2*10^5"],
+    [5,1139,"Distinct Colors","Count distinct colors in every subtree (small-to-large / Euler+BIT).","1s / 512MB | n <= 2*10^5"],
+    [5,2079,"Finding a Centroid","Find a node whose removal leaves all components of size <= n/2.","1s / 512MB | n <= 2*10^5"],
+    [5,2080,"Fixed-Length Paths I","Count paths of exact length k in a tree (centroid decomposition).","1s / 512MB | n <= 2*10^5"],
+    [5,2081,"Fixed-Length Paths II","Count paths with length in [k1, k2] in a tree.","1s / 512MB | n <= 2*10^5"]
+  ];
+
+  // CP-31 Sheet: [rating, contestId, index, title, tags, summary, constraints]
+  const CP31_DATA = [
+    // 800 (31)
+    [800,1903,"A","Halloumi Boxes","greedy,sortings","Check if array can be sorted by reversing subarrays of length <= k.","1s / 256MB | t<=100, n,k<=100"],
+    [800,1901,"A","Line Trip","greedy,math","Min fuel tank capacity to drive 0->x->0 with given gas stations.","2s / 256MB | t<=1000, n<=50, x<=100"],
+    [800,1900,"A","Cover in Water","greedy,strings","Min water placements to fill all empty cells when 3 consecutive refill infinitely.","1s / 256MB | t<=100, n<=100"],
+    [800,1899,"A","Game with Integers","games,math","Vanya adds/subtracts 1 first; wins if divisible by 3 within 10 moves.","1s / 256MB | t<=100, n<=1000"],
+    [800,1896,"A","Jagged Swaps","sortings","Can permutation be sorted by swapping a[i],a[i+1] whenever a[i-1]<a[i]>a[i+1]?","1s / 256MB | t<=5000, n<=10"],
+    [800,1890,"A","Doremy's Paint 3","constructive","Can array be reordered so all adjacent pair sums are equal?","1s / 256MB | t<=100, n<=100"],
+    [800,1881,"A","Don't Try to Count","brute force,strings","Min doublings of x so s appears as a substring of x.","2s / 256MB | n*m <= 25"],
+    [800,1878,"A","How Much Does Daytona Cost?","greedy","Does there exist a subsegment where k is the strict most frequent element?","1s / 256MB | t<=1000, n<=100"],
+    [800,1877,"A","Goals of Victory","math","Given n-1 team efficiencies (sum=0), find the missing team's efficiency.","1s / 256MB | t<=500, n<=100"],
+    [800,1873,"C","Target Practice","implementation","Score hits on a 10x10 concentric target ring (1..5 points).","1s / 256MB | t<=1000, 10x10 grid"],
+    [800,1866,"A","Ambitious Kid","math","Min +1/-1 operations to make product of array equal to 0.","1s / 256MB | n<=10^5, |a_i|<=10^5"],
+    [800,1862,"B","Sequence Game","constructive","Reconstruct an original array a (len <= 2n) that generates b.","2s / 256MB | sum n <= 2*10^5"],
+    [800,1859,"A","United We Stand","constructive,math","Split array into b,c so no element of c divides any element of b.","1s / 256MB | t<=500, n<=100"],
+    [800,1858,"A","Buttons","games,greedy","Anna (a), Katie (b), shared (c) buttons; determine winner of optimal play.","1s / 256MB | t<=10^4, a,b,c<=10^9"],
+    [800,1857,"A","Array Coloring","greedy,math","Can array be colored into two non-empty subsets with same sum parity?","1s / 256MB | t<=1000, n<=50"],
+    [800,1853,"A","Desorting","greedy,math","Min ops (add 1 to prefix, sub 1 from suffix) to make array unsorted.","1s / 256MB | sum n <= 500"],
+    [800,1845,"A","Forbidden Integer","constructive,math","Represent n as sum of integers in 1..k excluding x.","2s / 256MB | t<=100, n,k<=100"],
+    [800,1837,"A","Grasshopper on a Line","constructive,math","Reach x from 0 in min jumps of lengths not divisible by k.","2s / 256MB | t<=1000, x,k<=100"],
+    [800,1834,"A","Unit Array","greedy,math","Min sign flips of -1/+1 array so sum >= 0 and product == 1.","1s / 256MB | t<=500, n<=100"],
+    [800,1829,"B","Blank Space","implementation","Find length of longest contiguous segment of 0s.","1s / 256MB | t<=1000, n<=100"],
+    [800,1814,"A","Coins","math","Can n be formed using coins of denominations 2 and k?","2s / 256MB | t<=10^4, n,k<=10^18"],
+    [800,1806,"A","Walking Master","geometry,math","Min moves (+1,+1) or (-1,0) from (a,b) to (c,d).","1s / 256MB | t<=10^4, coords<=10^8"],
+    [800,1805,"A","We Need the Zero","bitmasks","Find x in [0,255] such that XOR of (a_i ^ x) equals 0.","1s / 256MB | sum n <= 10^3"],
+    [800,1791,"C","Prepend and Append","two pointers","Shortest original binary string before prepending/appending opposite bits.","1s / 256MB | t<=100, n<=2000"],
+    [800,1789,"A","Serval and Mocha's Array","brute force,math","Can array be reordered so every prefix of len>=2 has gcd <= len?","1s / 256MB | t<=500, n<=100"],
+    [800,1788,"A","One and Two","implementation","Smallest k where product of a[1..k] equals product of a[k+1..n] (values 1,2).","1s / 256MB | t<=100, n<=1000"],
+    [800,1783,"A","Make it Beautiful","constructive","Reorder array so no element equals the sum of all previous elements.","3s / 256MB | t<=2000, n<=50"],
+    [800,1777,"A","Everybody Likes Good Arrays!","greedy,math","Min adjacent-same-parity merges to make all adjacent parities alternate.","1s / 256MB | t<=500, n<=100"],
+    [800,1766,"A","Extremely Round","math","Count integers in [1,n] with only one non-zero digit.","3s / 256MB | t<=10^4, n<=999999"],
+    [800,1761,"A","Two Permutations","constructive","Do two perms of 1..n exist with LCP=a and LCS=b?","1s / 256MB | t<=10^4, n<=100"],
+    [800,1831,"A","Twin Permutations","constructive","Find permutation b so a_i + b_i is non-decreasing.","1s / 256MB | t<=2000, n<=100"],
+    // 900 (31)
+    [900,1904,"A","Forked!","brute force","Count knight positions that simultaneously attack both King and Queen.","2s / 256MB | t<=1000, a,b<=10^8"],
+    [900,1883,"B","Chemistry","strings","Can you remove exactly k chars so the rest rearranges into a palindrome?","2s / 256MB | sum n <= 2*10^5"],
+    [900,1878,"C","Vasilije in Cacak","math","Can k distinct integers from 1..n sum to x?","1s / 256MB | t<=10^4, n<=2*10^5, x<=4*10^10"],
+    [900,1875,"A","Jellyfish and Undertale","greedy","Maximize time before bomb explodes using tools capped at max timer a.","1s / 256MB | t<=2000, n<=100, a,b<=10^9"],
+    [900,1869,"A","Make It Zero","bitmasks,constructive","Zero out array in <= 8 ops replacing subarray with its XOR.","1s / 256MB | t<=500, n<=100"],
+    [900,1855,"B","Longest Divisors Interval","greedy,math","Max length of [l,r] such that every i in [l,r] divides n.","2s / 256MB | t<=10^4, n<=10^18"],
+    [900,1850,"D","Balanced Round","greedy,sortings","Min removals so sorted remaining problems have adjacent diff <= k.","2s / 256MB | sum n <= 2*10^5"],
+    [900,1837,"B","Comparison String","greedy","Min distinct integers needed in an array satisfying a < / > string.","2s / 256MB | t<=500, n<=100"],
+    [900,1828,"B","Permutation Swap","math,number theory","Max k such that permutation can be sorted by swapping indices dist k apart.","1s / 256MB | sum n <= 2*10^5"],
+    [900,1807,"D","Odd Queries","prefix sums","After replacing a[l..r] with k, check if total array sum is odd.","2s / 256MB | sum n,q <= 2*10^5"],
+    [900,1794,"B","Not Dividing","constructive,greedy","In <= 2n increments, ensure a[i+1] is not divisible by a[i].","2s / 256MB | sum n <= 5*10^4"],
+    [900,1726,"A","Mainak and Array","greedy,math","Maximize a[n]-a[1] after at most one cyclic subsegment rotation.","1s / 256MB | t<=50, n<=2000"],
+    [900,1696,"B","NIT Destroys the Universe","greedy","Min ops replacing subsegment with its MEX to make array all zeros.","2s / 256MB | sum n <= 2*10^5"],
+    [900,1679,"A","AvtoBus","math","Min and max buses with 4 or 6 wheels totaling n wheels.","1s / 256MB | t<=1000, n<=10^18"],
+    [900,1675,"B","Make It Increasing","greedy","Min floor(a_i / 2) ops to make array strictly increasing.","2s / 256MB | t<=10^4, n<=30"],
+    [900,1666,"D","Deletive Editing","greedy,strings","Can word s become t by repeatedly deleting the first occurrence of a letter?","3s / 256MB | n<=10^4, |s|<=30"],
+    [900,1665,"B","Array Cloning Technique","greedy","Min clone + swap ops to make all elements in array equal.","1s / 256MB | sum n <= 10^5"],
+    [900,1624,"B","Make AP","math","Can multiplying one of a,b,c by a positive integer m form an AP?","2s / 256MB | t<=10^4, a,b,c<=10^8"],
+    [900,1607,"B","Odd Grasshopper","math","Find position after n jumps of length 1..n (left if even, right if odd).","1s / 256MB | t<=10^4, n<=10^14"],
+    [900,1606,"A","AB Balance","strings","Min char changes in a/b string so count('ab') == count('ba').","2s / 256MB | t<=1000, |s|<=100"],
+    [900,1593,"B","Make it Divisible by 25","greedy,math","Min digit deletions to make n divisible by 25.","1s / 256MB | t<=10^4, n<=10^18"],
+    [900,1582,"B","Luntik and Subsequences","combinatorics","Count subsequences with sum equal to (total_sum - 1).","1s / 256MB | t<=1000, n<=60"],
+    [900,1559,"A","Mocha and Math","bitmasks","Minimize maximum element by replacing subarrays with reverse-AND.","1s / 256MB | t<=100, n<=100"],
+    [900,1543,"A","Exciting Bets","greedy,math","Max gcd(a,b) achievable via simultaneous +1/-1 and min moves to reach it.","1s / 256MB | t<=5000, a,b<=10^18"],
+    [900,1537,"B","Bad Boy","constructive,math","Place 2 yo-yos on n x m grid to maximize Manhattan round-trip from (i,j).","1s / 256MB | t<=10^4, n,m<=10^9"],
+    [900,1475,"A","Odd Divisor","math","Check if n has an odd divisor greater than 1.","2s / 256MB | t<=10^4, n<=10^14"],
+    [900,1471,"A","Strange Partition","greedy,math","Min and max sum of ceil(a_i / x) after optional adjacent merges.","1s / 256MB | sum n <= 10^5"],
+    [900,1440,"B","Sum of Medians","greedy,math","Partition nk sorted elements into k groups of size n to maximize median sum.","1s / 256MB | sum nk <= 2*10^5"],
+    [900,1380,"A","Three Indices","implementation","Find i < j < k in permutation with p[i] < p[j] > p[k].","2s / 256MB | t<=200, n<=1000"],
+    [900,1373,"B","01 Game","games","Players delete adjacent '01' or '10'; determine if Alice wins.","1s / 256MB | t<=1000, |s|<=100"],
+    [900,1374,"B","Multiply by 2, divide by 6","math","Min ops (*2 or /6) to turn n into 1, or -1.","1s / 256MB | t<=2*10^4, n<=10^9"],
+    // 1000 (31)
+    [1000,1913,"B","Swap and Delete","strings,greedy","Min deletions (cost 1; swaps free) so t_i != s_i for all i.","1s / 256MB | sum |s| <= 2*10^5"],
+    [1000,1883,"C","Raspberries","dp,math","Min +1 ops so product of array is divisible by k (2<=k<=5).","2s / 256MB | sum n <= 2*10^5"],
+    [1000,1876,"A","Helmets in Night Light","greedy,sortings","Min cost to notify all n residents directly (cost p) or via sharing.","1s / 256MB | sum n <= 10^5"],
+    [1000,1859,"B","Olya and Game with Arrays","greedy","Move at most 1 element from each array to maximize sum of minimums.","1s / 256MB | sum m <= 5*10^4"],
+    [1000,1849,"B","Monsters","greedy,sortings","Order monsters die when always attacking highest HP by k.","2s / 256MB | sum n <= 3*10^5"],
+    [1000,1840,"C","Ski Resort","combinatorics","Count contiguous segments of len >= k with all temps <= q.","1s / 256MB | sum n <= 2*10^5"],
+    [1000,1831,"B","Array merging","greedy","Merge arrays a and b to maximize longest run of equal values.","1s / 256MB | sum n <= 2*10^5"],
+    [1000,1791,"D","Distinct Split","greedy,strings","Split string into two non-empty parts maximizing sum of distinct chars.","2s / 256MB | sum n <= 2*10^5"],
+    [1000,1765,"M","Minimum LCM","math,number theory","Find a+b=n (a,b>=1) minimizing lcm(a,b).","2s / 256MB | t<=100, n<=10^9"],
+    [1000,1744,"C","Traffic Light","two pointers","Max wait time from current color c to next green 'g' in cyclic string.","1s / 256MB | sum n <= 2*10^5"],
+    [1000,1725,"B","Basketball Together","greedy,sortings","Max teams where (team_size * max_power) > D.","1s / 256MB | n<=10^5, D<=10^9"],
+    [1000,1715,"B","Beautiful Array","constructive,math","Construct n non-negative ints summing to s with sum(floor(a_i/k)) = b.","1s / 256MB | sum n <= 10^5"],
+    [1000,1704,"B","Luke is a Foodie","greedy","Min changes of affinity v so |v - a_i| <= x for all piles in order.","1s / 256MB | sum n <= 2*10^5"],
+    [1000,1691,"B","Shoe Shuffling","constructive","Find derangement of sorted shoe sizes where p_i gets size >= s_i.","1s / 256MB | sum n <= 10^5"],
+    [1000,1690,"D","Black and White Stripe","sliding window","Min 'W'->'B' recolors to get k consecutive 'B's.","2s / 256MB | sum n <= 2*10^5"],
+    [1000,1659,"A","Red Versus Blue","constructive","Arrange r 'R's and b 'B's minimizing max consecutive identical chars.","1s / 256MB | t<=1000, n<=100"],
+    [1000,1632,"B","Roof Construction","bitmasks","Order 0..n-1 minimizing max adjacent XOR.","1s / 256MB | sum n <= 2*10^5"],
+    [1000,1620,"B","Triangles on a Rectangle","geometry","Max 2*Area of triangle with 2 points on one side and 1 on another.","2s / 256MB | sum k <= 2*10^5"],
+    [1000,1614,"B","Divan and a New Project","greedy,sortings","Place buildings on integer line minimizing total round-trip distance.","1s / 256MB | sum n <= 2*10^5"],
+    [1000,1567,"B","MEXor Mixup","bitmasks","Min array length with MEX=a and XOR=b.","2s / 256MB | t<=5*10^4, a,b<=3*10^5"],
+    [1000,1506,"C","Double-ended Strings","strings","Min front/back deletions from a and b to make them equal.","2s / 256MB | t<=100, |a|,|b|<=20"],
+    [1000,1485,"A","Add and Divide","math,brute force","Min ops (a=floor(a/b) or b=b+1) to make a=0.","1s / 256MB | t<=100, a,b<=10^9"],
+    [1000,1474,"B","Different Divisors","number theory","Smallest positive int with >=4 divisors, any two differing by >=d.","1s / 256MB | t<=3000, d<=10^4"],
+    [1000,1447,"B","Numbers Box","greedy","Maximize matrix sum by flipping signs of adjacent cell pairs.","1s / 256MB | t<=100, n,m<=10"],
+    [1000,1438,"B","Valerii Against Everyone","greedy","Check if two disjoint subarrays of 2^{b_i} have equal sum.","1s / 256MB | t<=1000, n<=1000"],
+    [1000,1418,"A","Buying Torches","math","Min trades to get k torches (each needs 1 stick + 1 coal).","1s / 256MB | t<=2*10^4, x,y,k<=10^9"],
+    [1000,1411,"B","Fair Numbers","brute force,math","Smallest x >= n divisible by all its non-zero digits.","2s / 256MB | t<=1000, n<=10^18"],
+    [1000,1374,"C","Move Brackets","greedy","Min moves of a bracket to start/end to make sequence regular.","1s / 256MB | t<=2000, n<=50"],
+    [1000,1362,"A","Johnny and Ancient Computer","bitmasks","Min *2,*4,*8 or /2,/4,/8 ops to turn a into b.","1s / 256MB | t<=1000, a,b<=10^18"],
+    [1000,1312,"B","Bogosort","constructive","Order array so j - a_j != i - a_i for all i < j.","2s / 256MB | t<=100, n<=100"],
+    [1000,1155,"A","Reverse a Substring","strings","Reverse one substring to make string lexicographically smaller.","2s / 256MB | n<=3*10^5"],
+    // 1100 (31)
+    [1100,1917,"B","Erase First or Second Letter","strings,greedy","Count distinct non-empty strings formed by deleting 1st or 2nd char.","1s / 256MB | sum n <= 10^5"],
+    [1100,1914,"C","Quests","greedy","Maximize XP in k completions unlocking quests sequentially.","2.5s / 256MB | sum n <= 2*10^5"],
+    [1100,1904,"B","Collecting Game","sortings,prefix sums","For each element, max other elements removable when score >= element.","1s / 256MB | sum n <= 10^5"],
+    [1100,1899,"C","Yarik and Array","dp,two pointers","Max subarray sum with alternating parities of adjacent elements.","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1899,"B","250 Thousand Tons of TNT","brute force,math","Split n boxes into equal-size k-groups maximizing (max_sum - min_sum).","2s / 256MB | sum n <= 1.5*10^5"],
+    [1100,1891,"B","Deja Vu","bitmasks,math","For each query x_j, add 2^{x_j-1} to all a_i divisible by 2^{x_j}.","2s / 256MB | sum n,q <= 10^5"],
+    [1100,1873,"E","Building an Aquarium","binary search","Max tank height h so water needed above coral heights <= x.","2s / 256MB | sum n <= 2*10^5, x<=10^9"],
+    [1100,1869,"B","2D Traveling","geometry,shortest paths","Min Manhattan cost from city a to b with first k cities free-connected.","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1850,"E","Cardboard for Pictures","binary search,math","Find border width w such that sum (s_i + 2w)^2 == c.","2s / 256MB | sum n <= 2*10^5, c<=10^18"],
+    [1100,1842,"B","Tenzing and Books","bitmasks,greedy","Can bitwise OR of prefixes of 3 book stacks equal x?","1s / 256MB | sum n <= 10^5"],
+    [1100,1832,"B","Maximum Sum","sortings,prefix sums","Maximize remaining sum after k ops (remove 2 smallest or 1 largest).","2s / 256MB | sum n <= 2*10^5"],
+    [1100,1827,"A","Counting Orders","combinatorics,sortings","Count reorderings of a such that a_i > b_i for all i (mod 10^9+7).","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1826,"B","Lunatic Never Content","math,number theory","Largest x so a mod x is a palindrome (or 0 if infinite).","2s / 256MB | sum n <= 10^5"],
+    [1100,1821,"B","Sort the Subarray","greedy,two pointers","Find longest subarray [l,r] that could have been sorted to turn a into a'.","2s / 256MB | sum n <= 2*10^5"],
+    [1100,1820,"B","JoJo's Incredible Adventures","math,strings","Max area of 1-rectangle in cyclic shift matrix of binary string.","1s / 256MB | sum |s| <= 2*10^5"],
+    [1100,1807,"G2","Subsequence Addition (Hard)","greedy,sortings","Can target array be built from [1] by appending subset sums?","2s / 256MB | sum n <= 2*10^5"],
+    [1100,1797,"B","Li Hua and Pattern","constructive","Can n x n 0/1 grid be made 180-deg symmetric in exact k flips?","1s / 256MB | sum n^2 <= 10^6"],
+    [1100,1791,"G1","Teleporters (Easy Version)","greedy,sortings","Max teleporters usable from 0 with budget c (cost = i + a_i).","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1791,"E","Negatives and Positives","greedy,dp","Max array sum by flipping signs of adjacent pairs any number of times.","2s / 256MB | sum n <= 2*10^5"],
+    [1100,1780,"B","GCD Partition","greedy,math","Partition array into k>=2 subarrays maximizing gcd of their sums.","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1742,"D","Coprime","brute force,math","Max i+j such that gcd(a_i, a_j) == 1 (values <= 1000).","3s / 256MB | sum n <= 2*10^5"],
+    [1100,1731,"B","Kill Demodogs","math","Max sum path from (1,1) to (n,n) on grid A[i][j]=i*j, times 2022 mod 10^9+7.","1s / 256MB | t<=1000, n<=10^9"],
+    [1100,1708,"B","Difference of GCDs","constructive,math","Construct a_i in [l,r] so all gcd(i, a_i) are distinct.","1s / 256MB | sum n <= 10^5"],
+    [1100,1682,"B","AND Sorting","bitmasks","Max X such that permutation can be sorted by swapping a_i & a_j == X.","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1673,"B","A Perfectly Balanced String?","strings","Check if every substring has char frequency diff <= 1.","1s / 256MB | sum |s| <= 2*10^5"],
+    [1100,1669,"F","Eating Candies","two pointers","Max total candies Alice (left) and Bob (right) eat with equal weight.","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1656,"B","Subtract Operation","data structures","Can repeated 'pick x, subtract x from rest' leave final value k?","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1631,"B","Fun with Even Subarrays","greedy","Min ops copying right half of even subarray to left half to equalize array.","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1618,"C","Paint the Array","math","Find d dividing all even-indexed or all odd-indexed elements exclusively.","2s / 256MB | t<=500, n<=100"],
+    [1100,1610,"B","Kalindrome Array","two pointers","Can deleting all occurrences of one value x make array a palindrome?","1s / 256MB | sum n <= 2*10^5"],
+    [1100,1511,"C","Yet Another Card Deck","implementation","For each color query, output topmost index and move card to top.","2s / 256MB | n,q <= 3*10^5, colors<=50"],
+    // 1200 (31)
+    [1200,1914,"D","Three Activities","greedy,dp","Pick 3 distinct days for skiing, movie, board games maximizing friends.","2s / 256MB | sum n <= 10^5"],
+    [1200,1909,"B","Make Almost Equal With Mod","bitmasks,math","Find k such that a_i mod k produces exactly 2 distinct values.","1s / 256MB | t<=500, n<=100, a_i<=10^17"],
+    [1200,1872,"D","Plus Minus Permutation","math","Maximize sum(p[mult x]) - sum(p[mult y]) over all permutations of 1..n.","1s / 256MB | t<=10^4, n<=10^9"],
+    [1200,1857,"C","Assembly via Minimums","greedy,sortings","Reconstruct array a from all n*(n-1)/2 pairwise minimums.","2s / 256MB | t<=200, n<=1000"],
+    [1200,1848,"B","Vika and the Bridge","greedy","Minimize max step between same-colored planks after repainting <= 1 plank.","1s / 256MB | sum n <= 2*10^5"],
+    [1200,1832,"C","Contrast Value","greedy","Min subsequence length having same sum of adjacent |a_i - a_{i+1}|.","2s / 256MB | sum n <= 3*10^5"],
+    [1200,1808,"B","Playing in a Casino","math,sortings","Sum of Manhattan distances between all pairs of n cards of m numbers.","2s / 256MB | sum n*m <= 3*10^5"],
+    [1200,1793,"C","Dora and Search","two pointers","Find subsegment [l,r] where neither a[l] nor a[r] is min/max of [l,r].","1s / 256MB | sum n <= 2*10^5"],
+    [1200,1790,"D","Matryoshkas","greedy,data structures","Min sets of consecutive integers partitioning the given multiset.","2s / 256MB | sum n <= 2*10^5"],
+    [1200,1742,"E","Scuza","binary search,prefix sums","For each leg length k_j, max height reachable climbing stairs a_i <= k_j.","3s / 256MB | sum n,q <= 2*10^5"],
+    [1200,1734,"C","Removing Smallest Multiples","greedy,math","Min cost to delete subset of 1..n by removing smallest remaining multiple of k.","2s / 256MB | sum n <= 10^6"],
+    [1200,1729,"D","Friends and the Restaurant","greedy,two pointers","Max groups of >=2 friends whose budget sum >= cost sum.","2s / 256MB | sum n <= 10^5"],
+    [1200,1704,"C","Virus","greedy,sortings","Max houses saved on circle when protecting 1/day as infection spreads.","1s / 256MB | sum m <= 10^5, n<=10^9"],
+    [1200,1703,"E","Mirror Grid","implementation","Min bit flips so n x n grid is invariant under 90-deg rotations.","2s / 256MB | t<=100, n<=100"],
+    [1200,1692,"E","Binary Deque","sliding window","Min front/back removals from binary array to get sum s.","2s / 256MB | sum n <= 2*10^5"],
+    [1200,1679,"B","Stone Age Problem","data structures","Support point-set and assign-all queries, outputting array sum each time.","2s / 256MB | n,q <= 2*10^5"],
+    [1200,1671,"C","Dolce Vita","greedy,math","Max sugar packs bought across days as each shop price rises by +1/day.","2s / 256MB | sum n <= 2*10^5"],
+    [1200,1635,"C","Differential Sorting","constructive","Sort array in <= n ops setting a[x] = a[y] - a[z] (x<y<z).","2s / 256MB | sum n <= 2*10^5"],
+    [1200,1594,"C","Make Them Equal","greedy,math","Min ops picking x and setting all non-multiples of x to char c.","2s / 256MB | sum n <= 3*10^5"],
+    [1200,1582,"C","Grandma Capa Knits a Scarf","two pointers","Min deletions of a single chosen letter to make string a palindrome.","1s / 256MB | sum n <= 2*10^5"],
+    [1200,1541,"B","Pleasant Pairs","math,brute force","Count pairs i < j with a_i * a_j == i + j (distinct a_i).","2s / 256MB | sum n <= 2*10^5"],
+    [1200,1539,"C","Stable Groups","greedy,sortings","Min groups (adj diff <= x) after inserting at most k students.","1s / 256MB | n<=2*10^5, k,x<=10^18"],
+    [1200,1536,"B","Prinzessin der Verurteilung","strings,brute force","Shortest lexicographically smallest lowercase string not a substring of s.","2s / 256MB | t<=100, n<=1000"],
+    [1200,1527,"B1","Palindrome Game (easy)","games","Alice/Bob paint '0'->'1' (cost 1) or reverse non-palindrome (free).","1s / 256MB | sum n <= 10^3"],
+    [1200,1520,"D","Same Differences","hashing,math","Count pairs i < j with a_j - a_i == j - i.","2s / 256MB | sum n <= 2*10^5"],
+    [1200,1514,"B","AND 0, Sum Big","combinatorics,bitmasks","Count arrays of length n (0 <= a_i < 2^k) with AND=0 and max sum.","2s / 256MB | t<=10, n<=10^5, k<=20"],
+    [1200,1504,"B","Flip the Bits","greedy","Can binary string a become b by flipping equal-0/1 prefixes?","1s / 256MB | sum n <= 3*10^5"],
+    [1200,1497,"B","M-arrays","greedy,math","Min arrays partitioning elements so adjacent sums are divisible by m.","1s / 256MB | sum n,m <= 10^5"],
+    [1200,1487,"B","Cat Cycle","math","Position of Cat B at hour k moving opposite to Cat A on n-circle.","1s / 256MB | t<=10^4, n,k<=10^9"],
+    [1200,1433,"D","Districts Connection","constructive,graphs","Connect n districts into a tree with no edge between same gang.","1s / 256MB | t<=500, n<=5000"],
+    [1200,1420,"B","Rock and Lever","bitmasks","Count pairs i < j where (a_i & a_j) >= (a_i ^ a_j).","1s / 256MB | sum n <= 10^5"],
+    // 1300 (31)
+    [1300,1931,"D","Divisible Pairs","hashing,math","Count pairs i < j with (a_i+a_j)%x==0 and (a_i-a_j)%y==0.","2s / 256MB | sum n <= 2*10^5"],
+    [1300,1927,"D","Find the Different Ones!","binary search,dp","For each [l,r], find two indices with a_i != a_j or output -1 -1.","5s / 256MB | sum n,q <= 2*10^5"],
+    [1300,1915,"E","Romantic Glasses","hashing,prefix sums","Check if a subarray has equal sum at odd and even indices.","1s / 256MB | sum n <= 2*10^5"],
+    [1300,1881,"D","Divide and Equalize","number theory","Can all elements be made equal by moving divisors between elements?","2s / 256MB | sum n <= 10^4, a_i<=10^6"],
+    [1300,1879,"C","Make it Alternating","combinatorics,dp","Min deletions to make binary string alternating & count of ways.","2s / 256MB | sum |s| <= 2*10^5"],
+    [1300,1857,"D","Strong Vertices","math,sortings","Find all vertices u that can reach every other vertex (a_u-a_v >= b_u-b_v).","2s / 256MB | sum n <= 2*10^5"],
+    [1300,1846,"E1","Rudolf and Snowflakes (simple)","math,brute force","Can n be written as 1 + k + k^2 + ... + k^m for k>=2, m>=2?","2s / 256MB | t<=10^4, n<=10^6"],
+    [1300,1794,"C","Scoring Subsequences","two pointers,binary search","For each prefix, max length of subsequence maximizing prod/len!.","2.5s / 256MB | sum n <= 10^5"],
+    [1300,1775,"B","Gardener and the Array","bitmasks","Do two distinct subsequences have the exact same bitwise OR?","2s / 256MB | sum k <= 10^5"],
+    [1300,1703,"F","Yet Another Problem About Pairs","binary search,prefix sums","Count pairs i < j such that a_i < i < a_j < j.","2s / 256MB | sum n <= 2*10^5"],
+    [1300,1676,"G","White-Black Balanced Subtrees","dfs,trees","Count subtrees in a rooted tree with equal white and black vertices.","1s / 256MB | sum n <= 4000"],
+    [1300,1669,"H","Maximal AND","bitmasks,greedy","Max bitwise AND of array after at most k bit-set operations (bits 0..30).","2s / 256MB | sum n <= 2*10^5"],
+    [1300,1612,"C","Chat Ban","binary search,math","Max messages sent in triangle 1..k..1 before total emotes >= x.","2s / 256MB | t<=10^4, k<=10^9, x<=10^18"],
+    [1300,1601,"A","Array Elimination","bitmasks,math","Find all k such that subtracting AND of k-tuples can zero the array.","2s / 256MB | sum n <= 2*10^5"],
+    [1300,1561,"C","Deep Down Below","greedy,sortings","Min starting power to clear all monster caves in optimal order.","2s / 256MB | sum k <= 10^5"],
+    [1300,1521,"B","Nastia and a Good Array","constructive,math","In <= n ops, make all adjacent elements coprime (replacing pair preserving min).","2s / 256MB | sum n <= 10^5"],
+    [1300,1498,"B","Box Fitting","greedy,bitmasks","Min rows of width W to pack rectangles of power-of-2 widths.","1s / 256MB | sum n <= 10^5"],
+    [1300,1470,"A","Strange Birthday Party","greedy,sortings","Min cost to give each friend either present c_j (j<=k_i) or cash c_{k_i}.","1s / 256MB | sum n,m <= 3*10^5"],
+    [1300,1459,"B","Move and Turn","math,dp","Count distinct cells reachable after n steps turning 90 deg every step.","2s / 256MB | n<=1000"],
+    [1300,1420,"C1","Pokemon Army (easy)","dp,greedy","Max alternating sum a_{i1} - a_{i2} + a_{i3} - ... of a subsequence.","2s / 256MB | sum n <= 3*10^5"],
+    [1300,1372,"B","Omkar and Last Class of Math","math,number theory","Find a+b=n (a,b>=1) minimizing lcm(a,b).","1s / 256MB | t<=10, n<=10^9"],
+    [1300,1366,"B","Shuffle","two pointers","Count indices that could hold 1 after m optional interval swaps.","1s / 256MB | t<=100, m<=100, n<=10^9"],
+    [1300,1364,"B","Most socially-distanced subseq","greedy","Shortest subsequence maximizing sum of adjacent absolute differences.","1s / 256MB | sum n <= 10^5"],
+    [1300,1360,"D","Buying Shovels","number theory","Min packages of size 1..k summing to n.","2s / 256MB | t<=100, n,k<=10^9"],
+    [1300,1294,"C","Product of Three Numbers","math,number theory","Find distinct a,b,c >= 2 with a*b*c == n.","2s / 256MB | t<=100, n<=10^9"],
+    [1300,1285,"B","Just Eat It!","greedy,dp","Is total array sum strictly greater than every proper subarray sum?","1s / 256MB | sum n <= 10^5"],
+    [1300,1237,"B","Balanced Tunnel","two pointers","Count cars that overtook at least one car inside a tunnel.","1s / 256MB | n<=10^5"],
+    [1300,1178,"B","WOW Factor","dp,strings","Count 'vv...o...vv' subsequences (consecutive v's form w).","1s / 256MB | |s|<=10^6"],
+    [1300,1119,"B","Alyona and a Narrow Fridge","binary search,greedy","Max prefix k of bottles fitting in a 2-column fridge of height h.","1s / 256MB | n<=1000, h<=10^9"],
+    [1300,1077,"C","Good Array","hashing,math","Find all indices whose removal leaves an element equal to sum of rest.","1s / 256MB | n<=2*10^5"],
+    [1300,862,"B","Mahmoud and Ehab and bipartite","dfs,trees","Max edges addable to a tree while keeping it bipartite.","2s / 256MB | n<=10^5"],
+    // 1400 (31)
+    [1400,1931,"E","Anna and the Valentine's Gift","greedy,games","Anna reverses a number (drops trailing zeros), Sasha concatenates; check >= 10^m.","2s / 256MB | sum n <= 2*10^5"],
+    [1400,1919,"C","Grouping Increases","greedy","Split array into 2 subsequences minimizing total adjacent increases.","1s / 256MB | sum n <= 2*10^5"],
+    [1400,1907,"D","Jumping Through Segments","binary search","Min jump distance k to pass sequentially through n intervals [l_i, r_i].","5s / 256MB | sum n <= 2*10^5"],
+    [1400,1904,"C","Array Game","binary search,sortings","Min value achievable after k ops appending |a_i - a_j|.","2s / 256MB | sum n <= 2000, k<=10^9"],
+    [1400,1883,"G1","Dances (Easy version)","greedy,two pointers","Min removals from a and b so sorted a_i < b_i for all i.","3s / 256MB | sum n <= 10^5"],
+    [1400,1878,"E","Iva & Pav","binary search,bitmasks","For each (l,k), find max r >= l with AND(a[l..r]) >= k.","5s / 256MB | sum n,q <= 2*10^5"],
+    [1400,1837,"D","Bracket Coloring","greedy","Min colors (<=2) so each color's subsequence is regular or reversed-regular.","2s / 256MB | sum n <= 2*10^5"],
+    [1400,1830,"A","Copil Copac Draws Trees","dfs,trees","Count passes over edge list needed to draw entire tree from node 1.","3s / 256MB | sum n <= 2*10^5"],
+    [1400,1771,"B","Hossam and Friends","two pointers","Count subsegments [l,r] containing no forbidden pair.","2s / 256MB | sum n,m <= 10^5"],
+    [1400,1759,"D","Make It Round","math","Maximize trailing zeros of n*k for 1 <= k <= m (tie-break max value).","1s / 256MB | t<=10^4, n,m<=10^9"],
+    [1400,1714,"E","Add Modulo 10","math","Can all elements be made equal by repeatedly adding (a_i % 10)?","2s / 256MB | sum n <= 2*10^5"],
+    [1400,1701,"C","Schedule Management","binary search,greedy","Min hours for n workers to finish m tasks (1h proficient, 2h otherwise).","2s / 256MB | sum n,m <= 2*10^5"],
+    [1400,1692,"G","2^Sort","two pointers","Count length-(k+1) subarrays where a_i * 2^0 < a_{i+1} * 2^1 < ...","1s / 256MB | sum n <= 2*10^5"],
+    [1400,1648,"A","Weird Sum","math,sortings","Sum of Manhattan distances between all pairs of same-colored cells.","2s / 256MB | n*m <= 10^5"],
+    [1400,1634,"B","Fortune Telling","bitmasks,math","Determine whether Alice (x) or Bob (x+3) can reach y via + or ^ ops.","1s / 256MB | sum n <= 10^5"],
+    [1400,1520,"E","Arranging The Sheep","greedy,math","Min adjacent swaps to group all '*' sheep into one contiguous block.","2s / 256MB | sum n <= 10^6"],
+    [1400,1519,"C","Berland Regional","greedy,sortings","For each team size k=1..n, max total skill using full k-teams per univ.","2s / 256MB | sum n <= 2*10^5"],
+    [1400,1513,"B","AND Sequences","bitmasks,combinatorics","Count permutations where prefix AND == suffix AND at every split.","2s / 256MB | sum n <= 2*10^5"],
+    [1400,1475,"C","Ball in Berland","combinatorics","Count ways to pick 2 disjoint boy-girl pairs from k valid pairs.","2s / 256MB | sum k <= 2*10^5"],
+    [1400,1374,"D","Zero Remainder Array","greedy,math","Min moves (x++, optionally a_i+=x) to make all a_i divisible by k.","2s / 256MB | sum n <= 2*10^5"],
+    [1400,1362,"C","Johnny and Another Rating Drop","bitmasks,math","Sum of differing bits between consecutive integers 0..n.","1s / 256MB | t<=10^4, n<=10^18"],
+    [1400,1350,"B","Orac and Models","dp,number theory","Longest subsequence of indices i_1|i_2|... with strictly increasing s_i.","3s / 256MB | sum n <= 10^5"],
+    [1400,1320,"A","Journey Planning","hashing,dp","Max beauty sum of increasing indices where b_{i_{k+1}}-b_{i_k} = i_{k+1}-i_k.","2s / 256MB | n<=2*10^5"],
+    [1400,1215,"B","The Number of Products","dp,combinatorics","Count subsegments with negative product and with positive product.","2s / 256MB | n<=2*10^5"],
+    [1400,1195,"C","Basketball Exercise","dp","Max height sum choosing <=1 player per column, no two adjacent same row.","2s / 256MB | n<=10^5"],
+    [1400,1183,"D","Candy Box (easy version)","greedy,sortings","Max total candies picked with strictly distinct counts per type.","3s / 256MB | sum n <= 2*10^5"],
+    [1400,1167,"C","News Distribution","dsu,graphs","For each user, count how many users receive news via group friendships.","2s / 256MB | n,m <= 5*10^5"],
+    [1400,1143,"C","Queen","trees","Print all non-root nodes that disrespect parent and have no respecting child.","1s / 256MB | n<=10^5"],
+    [1400,1110,"B","Tape","greedy,sortings","Min total tape length using <= k pieces to cover n broken points.","1s / 256MB | n,k <= 10^5"],
+    [1400,414,"B","Mashmokh and ACM","dp,number theory","Count length-k sequences in 1..n where b_i divides b_{i+1} (mod 10^9+7).","1s / 256MB | n,k <= 2000"],
+    [1400,1860,"C","Game on Permutation","games,dp","Count starting indices where Alice forces a win moving to smaller left elements.","2s / 256MB | sum n <= 3*10^5"],
+    // 1500 (31)
+    [1500,1915,"F","Greetings","sortings,data structures","Count pairs of people (a_i -> b_i) who meet (nested intervals).","5s / 256MB | sum n <= 2*10^5"],
+    [1500,1891,"C","Smilo and Monsters","greedy,two pointers","Min attacks (1-dmg building combo x, or x-dmg nuke) to clear hordes.","1s / 256MB | sum n <= 2*10^5"],
+    [1500,1881,"E","Block Sequence","dp","Min deletions to partition array into blocks [len, e_1, ..., e_len].","2s / 256MB | sum n <= 2*10^5"],
+    [1500,1872,"E","Data Structures Fan","bitmasks,prefix sums","Flip binary mask on [l,r] and query XOR of elements with bit 0 or 1.","2s / 256MB | sum n,q <= 10^5"],
+    [1500,1811,"E","Living Sequence","math,binary search","Find the k-th positive integer that contains no digit '4' (base-9).","1s / 256MB | t<=10^4, k<=10^12"],
+    [1500,1842,"C","Tenzing and Balls","dp","Max balls removable by deleting subarrays with equal endpoint colors.","1s / 256MB | sum n <= 2*10^5"],
+    [1500,1814,"C","Search in Parallel","greedy,sortings","Assign boxes to 2 robots (speeds s1, s2) minimizing total search time.","2s / 256MB | sum n <= 2*10^5"],
+    [1500,1795,"C","Tea Tasting","binary search,prefix sums","Total tea drunk by each taster as batches shift down the line.","2s / 256MB | sum n <= 2*10^5"],
+    [1500,1776,"L","Controllers","math","Can +/- string sum to 0 when '+' adds a_i or b_i and '-' subtracts a_i or b_i?","2s / 256MB | n,q <= 2*10^5"],
+    [1500,1738,"C","Even Number Addicts","games,dp","Alice and Bob alternate picking numbers; Alice wins if her sum is even.","2s / 256MB | t<=100, n<=100"],
+    [1500,1722,"G","Even-Odd XOR","bitmasks,constructive","Construct n distinct non-negative ints with XOR(even idx) == XOR(odd idx).","1s / 256MB | sum n <= 2*10^5"],
+    [1500,1673,"C","Palindrome Basis","dp","Count unordered ways to express n as sum of palindromic integers.","2s / 256MB | t<=10^4, n<=4*10^4"],
+    [1500,1659,"C","Line Empire","greedy,prefix sums","Min cost to conquer all kingdoms with optional capital moves.","1s / 256MB | sum n <= 2*10^5"],
+    [1500,1646,"C","Factorials and Powers of Two","bitmasks,brute force","Min distinct powers of 2 and factorials summing to n.","2s / 256MB | t<=100, n<=10^12"],
+    [1500,1552,"B","Running for Gold","greedy","Find athlete superior to every other in >= 3 of 5 marathons.","1s / 256MB | sum n <= 5*10^4"],
+    [1500,1542,"B","Plus and Multiply","math","Is n reachable from 1 via *a and +b operations?","3s / 256MB | t<=10^5, n,a,b<=10^9"],
+    [1500,1526,"C1","Potions (Easy Version)","greedy,data structures","Max potions drunk left-to-right keeping health >= 0 (min-heap).","1s / 256MB | n<=2000"],
+    [1500,1516,"B","AGAGA XOOORRR","bitmasks","Can adjacent XOR merges leave >= 2 equal elements?","1s / 256MB | t<=15, n<=2000"],
+    [1500,1487,"D","Pythagorean Triples","math","Count triples a<=b<=c<=n with a^2+b^2=c^2 and c=a^2-b.","2s / 256MB | t<=10^4, n<=10^9"],
+    [1500,1466,"D","13th Labour of Heracles","greedy,trees","For k=1..n-1 colors, max sum of weights of monochromatic subtrees.","2.5s / 256MB | sum n <= 2*10^5"],
+    [1500,1418,"C","Mortal Kombat Tower","dp","Min skip points needed by friend when alternating 1-2 boss kills.","1s / 256MB | sum n <= 2*10^5"],
+    [1500,1416,"A","k-Amazing Numbers","two pointers","For each k=1..n, smallest value appearing in every k-length subarray.","1s / 256MB | sum n <= 3*10^5"],
+    [1500,1409,"D","Decrease the Sum of Digits","greedy,math","Min increment to n so its digit sum <= s.","2s / 256MB | t<=2*10^4, n<=10^18"],
+    [1500,1400,"C","Binary String Reconstruction","constructive","Reconstruct w so s[i]=1 iff w[i-x]=1 or w[i+x]=1.","2s / 256MB | sum |s| <= 10^5"],
+    [1500,1399,"D","Binary String To Subsequences","greedy","Min alternating 0/1 subsequences partitioning a binary string.","2s / 256MB | sum n <= 2*10^5"],
+    [1500,1389,"C","Good String","brute force,strings","Min deletions so left-cyclic-shift equals right-cyclic-shift.","2s / 256MB | sum |s| <= 2*10^5"],
+    [1500,1368,"B","Codeforces Subsequences","greedy,math","Shortest string containing at least k 'codeforces' subsequences.","2s / 256MB | k<=10^16"],
+    [1500,1338,"A","Powered Addition","greedy,bitmasks","Min seconds T (adding 2^{t-1} to chosen elements) to make array non-decreasing.","1s / 256MB | sum n <= 10^5"],
+    [1500,1332,"C","K-Complete Word","greedy,dsu","Min char changes so string is both a palindrome and k-periodic.","2s / 256MB | sum n <= 2*10^5"],
+    [1500,1325,"C","Ehab and Path-etic MEXs","constructive,trees","Label tree edges 0..n-2 minimizing max MEX over all paths.","1s / 256MB | n<=10^5"],
+    [1500,580,"C","Kefa and Park","dfs,trees","Count root-to-leaf paths with at most m consecutive cat vertices.","2s / 256MB | n<=10^5"],
+    // 1600 (31)
+    [1600,1920,"C","Partitioning the Array","number theory","Count divisors k of n where some m>=2 makes all k-blocks identical mod m.","3s / 256MB | sum n <= 2*10^5"],
+    [1600,1907,"E","Good Triples","combinatorics,math","Count (a,b,c) with a+b+c=n and digsum(a)+digsum(b)+digsum(c)=digsum(n).","2s / 256MB | t<=10^4, n<=10^7"],
+    [1600,1886,"C","Decreasing String","greedy,strings","Find pos-th char in concatenation of lexicographically smallest deletions.","2s / 256MB | sum |s| <= 10^6"],
+    [1600,1861,"C","Queries for the Array","implementation","Check consistency of +, -, 1(sorted), 0(unsorted) stack log.","2s / 256MB | sum |s| <= 2*10^5"],
+    [1600,1856,"C","To Become Max","binary search","Max element achievable in <= k ops (a_i++ if a_i <= a_{i+1}).","2s / 256MB | sum n <= 1000, k<=10^8"],
+    [1600,1843,"E","Tracking Segments","binary search,prefix sums","Earliest 0->1 update where at least one given segment has more 1s than 0s.","2s / 256MB | sum n,m,q <= 10^5"],
+    [1600,1833,"E","Round Dance","dsu,graphs","Min and max closed round dances consistent with remembered neighbors.","2s / 256MB | sum n <= 2*10^5"],
+    [1600,1829,"G","Hits Different","dp,math","Sum of squares of cans falling when hitting can n in a pyramid.","2.5s / 256MB | t<=1000, n<=10^6"],
+    [1600,1822,"E","Making Anti-Palindromes","greedy,strings","Min swaps to ensure s[i] != s[n-1-i] for all i.","1s / 256MB | sum n <= 2*10^5"],
+    [1600,1798,"D","Shocking Arrangement","constructive,greedy","Reorder zero-sum array so every subarray sum < max(a) - min(a).","2s / 256MB | sum n <= 3*10^5"],
+    [1600,1796,"C","Maximum Set","combinatorics,math","Max size of divisibility chain in [l,r] and count of such sets.","2s / 256MB | t<=2*10^4, r<=10^6"],
+    [1600,1795,"D","Triangle Coloring","combinatorics","Count valid 2-colorings of n/3 disjoint triangles maximizing red-blue weight.","3s / 256MB | n<=3*10^5"],
+    [1600,1781,"C","Equal Frequencies","greedy,strings","Min char changes so all present letters have equal frequency.","2s / 256MB | sum n <= 10^5"],
+    [1600,1778,"C","Flexible String","bitmasks,brute force","Max matching pairs (l,r) after replacing <= k distinct chars in a.","2s / 256MB | sum n <= 10^5, <=10 distinct"],
+    [1600,1775,"C","Interesting Sequence","bitmasks","Smallest m >= n such that n & (n+1) & ... & m == x.","1s / 256MB | t<=2*10^4, n,x<=10^18"],
+    [1600,1741,"E","Sending a Sequence Over Network","dp","Can array b be formed by blocks with length written before or after?","1s / 256MB | sum n <= 2*10^5"],
+    [1600,1730,"B","Meeting on the Line","binary search,math","Find x0 minimizing max(t_i + |x_i - x0|).","2s / 256MB | sum n <= 2*10^5"],
+    [1600,1707,"A","Doremy's IQ","greedy,binary search","Max contests tested when IQ q drops by 1 if difficulty > q.","1s / 256MB | sum n <= 10^5"],
+    [1600,1702,"E","Split Into Two Sets","graphs,dfs","Can n dominoes be split into 2 sets each having all distinct numbers?","2s / 256MB | sum n <= 2*10^5"],
+    [1600,1689,"C","Infected Tree","dp,trees","Max vertices saved in binary tree when deleting 1 vertex per infection step.","3s / 256MB | sum n <= 3*10^5"],
+    [1600,1665,"C","Tree Infection","binary search,greedy","Min seconds to infect all tree nodes (1 inject + 1 sibling spread/sec).","1s / 256MB | sum n <= 2*10^5"],
+    [1600,1633,"D","Make Them Equal","dp,bfs","0/1 knapsack maximizing coins after reaching b_i via a_i += floor(a_i/x).","2s / 256MB | sum n <= 10^3, k<=10^6"],
+    [1600,1622,"C","Set or Decrease","greedy,sortings","Min ops (decrement by 1 or copy a_i=a_j) to make array sum <= k.","2s / 256MB | sum n <= 2*10^5"],
+    [1600,1610,"C","Keshi Is Throwing a Party","binary search,greedy","Max friends invited respecting rich/poor bounds a_i, b_i.","1s / 256MB | sum n <= 2*10^5"],
+    [1600,1528,"A","Parsa's Humongous Tree","dp,trees","Assign a_v in [l_v, r_v] maximizing sum of |a_u - a_v| over tree edges.","1s / 256MB | sum n <= 2*10^5"],
+    [1600,1514,"C","Product 1 Modulo N","number theory","Longest subsequence of 1..n-1 with product == 1 (mod n).","1s / 256MB | n<=10^5"],
+    [1600,1498,"C","Planar Reflections","dp","Count particles produced by decay-age k particle bouncing off n planes.","1s / 256MB | n,k <= 1000"],
+    [1600,1458,"A","Row GCD","number theory","For each b_j, compute gcd(a_1+b_j, ..., a_n+b_j).","2s / 256MB | n,m <= 2*10^5"],
+    [1600,1398,"C","Good Subarrays","hashing,prefix sums","Count subarrays whose sum equals their length.","2s / 256MB | sum n <= 10^5"],
+    [1600,1353,"D","Constructing the Array","greedy,data structures","Fill 0-array by repeatedly placing step i at midpoint of longest 0-segment.","1s / 256MB | sum n <= 2*10^5"],
+    [1600,1336,"A","Linova and Kingdom","greedy,trees","Choose k industry cities in rooted tree maximizing total tourism score.","2s / 256MB | n<=2*10^5"]
+  ];
+
+  /* =========================================================================
+     2. STATE & SPARSE LOCALSTORAGE
+     ========================================================================= */
+  const STORE_KEY = 'notebook_asta_v3';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+  const defState = () => ({
+    theme: 'mono',
+    nav: 'all',
+    csesOpen: true,
+    cp31Open: true,
+    filter: 'ALL',
+    inspMode: 'split',
+    handle: '',
+    cfWMode: 'div23',
+    meta: {},         // uid -> { done, method, rev, bm, idea, bugs, comp, tags, code, custStmt }
+    customCf: [],     // { id, cid, idx, title, rating, tags, limits, summary, constraints }
+    customCses: [],   // { sec, id, title, limits, summary, constraints }
+    stmtCache: {},    // uid -> string
+    contests: { ts: 0, list: [] },
+    act: {},          // YYYY-MM-DD -> count
+    pick: {
+      src: 'all', csesSecs: [0,1,2,3,4,5], cp31Rats: [800,900,1000,1100,1200,1300,1400,1500,1600],
+      cfMin: 800, cfMax: 1600,
+      st: { todo: true, edit: false, rev: true, bm: false },
+      tag: '', weight2x: true
+    }
+  });
+
+  let S = loadState();
+  let selectedUid = null;
+  let visibleList = [];
+  let activeModal = null;
+  const TM = { uid: null, mode: 'cd', rem: 1800, elap: 0, run: false, iv: null };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defState();
+      const p = JSON.parse(raw), d = defState();
+      return { ...d, ...p, pick: { ...d.pick, ...(p.pick || {}), st: { ...d.pick.st, ...(p.pick?.st || {}) } } };
+    } catch { return defState(); }
+  }
+
+  function saveState() {
+    for (const k of Object.keys(S.meta)) {
+      const m = S.meta[k];
+      if (!m.done && !m.method && !m.rev && !m.bm && !m.idea && !m.bugs && !m.comp && !m.tags && !m.code && !m.custStmt) {
+        delete S.meta[k];
+      }
+    }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+    catch { toast('STORAGE QUOTA EXCEEDED'); }
+  }
+
+  const getM = uid => S.meta[uid] || {};
+  function editM(uid, fn) {
+    const m = S.meta[uid] || (S.meta[uid] = {});
+    fn(m); saveState();
+  }
+  const hasNote = uid => { const m = getM(uid); return !!(m.idea?.trim() || m.bugs?.trim() || m.code?.trim()); };
+
+  /* =========================================================================
+     3. CATALOG BUILDER & URL PARSING
+     ========================================================================= */
+  function parseCfInput(raw) {
+    const s = raw.trim();
+    let m = s.match(/codeforces\.com\/(?:problemset\/problem|contest)\/(\d+)\/(?:problem\/)?([A-Za-z]\d*)/i);
+    if (!m) m = s.match(/^(\d+)\s*([A-Za-z]\d*)$/);
+    if (m) {
+      const cid = m[1], idx = m[2].toUpperCase();
+      return {
+        id: cid + idx, cid, idx,
+        url: `https://codeforces.com/problemset/problem/${cid}/${idx}`,
+        subUrl: `https://codeforces.com/problemset/submit/${cid}/${idx}`
+      };
+    }
+    return {
+      id: s.toUpperCase(), cid: '', idx: '',
+      url: s.startsWith('http') ? s : 'https://codeforces.com/problemset',
+      subUrl: 'https://codeforces.com/problemset/submit'
+    };
+  }
+
+  // Static catalog built once for instant O(1) lookup
+  const STATIC_CSES = CSES_DATA.map(([sec, id, title, summary, constraints]) => {
+    const [lim, bnd] = constraints.split(' | ');
+    return {
+      uid: `cses:${id}`, src: 'cses', sec, id: String(id), title,
+      rating: null, tags: CSES_SECS[sec], limits: lim || '1.00 s / 512 MB',
+      summary, constraints: bnd || constraints,
+      url: `https://cses.fi/problemset/task/${id}`,
+      subUrl: `https://cses.fi/problemset/submit/${id}/`
+    };
+  });
+
+  const STATIC_CP31 = CP31_DATA.map(([rating, cid, idx, title, tags, summary, constraints]) => {
+    const id = `${cid}${idx}`;
+    const [lim, bnd] = constraints.split(' | ');
+    return {
+      uid: `cp31:${id}`, cfId: id, src: 'cp31', rating, id, title,
+      tags, limits: lim || '2.00 s / 256 MB',
+      summary, constraints: bnd || constraints,
+      url: `https://codeforces.com/problemset/problem/${cid}/${idx}`,
+      subUrl: `https://codeforces.com/problemset/submit/${cid}/${idx}`
+    };
+  });
+
+  function allCses() {
+    const cust = S.customCses.map(c => ({
+      uid: `cses:${c.id}`, src: 'cses', sec: c.sec, id: String(c.id), title: c.title,
+      rating: null, tags: CSES_SECS[c.sec], limits: c.limits || '1.00 s / 512 MB',
+      summary: c.summary || 'Custom CSES task.', constraints: c.constraints || 'See official statement.',
+      url: `https://cses.fi/problemset/task/${c.id}`,
+      subUrl: `https://cses.fi/problemset/submit/${c.id}/`, custom: true
+    }));
+    return [...STATIC_CSES, ...cust];
+  }
+
+  function allCustomCf() {
+    return S.customCf.map(p => {
+      const parsed = parseCfInput(p.id);
+      return {
+        uid: `cf:${p.id}`, cfId: p.id, src: 'cf', id: p.id, title: p.title || p.id,
+        rating: p.rating ? Number(p.rating) : null, tags: p.tags || '',
+        limits: p.limits || '2.00 s / 256 MB',
+        summary: p.summary || 'Custom Codeforces problem. Click [↓ FETCH FULL] or edit below.',
+        constraints: p.constraints || 'See official statement.',
+        url: p.url || parsed.url, subUrl: p.subUrl || parsed.subUrl, custom: true
+      };
+    });
+  }
+
+  function allProblems() { return [...allCses(), ...STATIC_CP31, ...allCustomCf()]; }
+  function findProb(uid) { return allProblems().find(p => p.uid === uid) || null; }
+
+  function mergedTags(p) {
+    const a = (p.tags || '').split(',').map(x => x.trim()).filter(Boolean);
+    const b = (getM(p.uid).tags || '').split(',').map(x => x.trim()).filter(Boolean);
+    return [...new Set([...a, ...b])];
+  }
+
+  /* =========================================================================
+     4. ORTHOGONAL STATE MUTATIONS (ZERO REDUNDANCY)
+     ========================================================================= */
+  function toggleDone(uid) {
+    editM(uid, m => {
+      m.done = !m.done;
+      if (m.done) {
+        const k = todayStr(); S.act[k] = (S.act[k] || 0) + 1;
+      }
+    });
+    renderAll();
+  }
+
+  function toggleMethod(uid, target) {
+    editM(uid, m => {
+      if (m.method === target) {
+        m.method = '';
+      } else {
+        const wasDone = !!m.done;
+        m.done = true;
+        m.method = target;
+        if (!wasDone) { const k = todayStr(); S.act[k] = (S.act[k] || 0) + 1; }
+      }
+    });
+    renderAll();
+  }
+
+  function toggleRev(uid) { editM(uid, m => { m.rev = !m.rev; }); renderAll(); }
+  function toggleBm(uid) { editM(uid, m => { m.bm = !m.bm; }); renderAll(); }
+
+  /* =========================================================================
+     5. RENDERING (THEME, NAV TREE, STATS, LIST, INSPECTOR)
+     ========================================================================= */
+  function renderAll() {
+    document.documentElement.setAttribute('data-theme', S.theme);
+    document.querySelectorAll('#themeSw button').forEach(b => b.classList.toggle('active', b.dataset.t === S.theme));
+    renderNav();
+    renderStats();
+    renderList();
+    renderInspector();
+    renderTimerUI();
+  }
+
+  function renderNav() {
+    const cses = allCses(), cf = allCustomCf(), all = [...cses, ...STATIC_CP31, ...cf];
+    const cd = arr => arr.filter(p => getM(p.uid).done).length;
+    const bmCnt = all.filter(p => getM(p.uid).bm).length;
+    const revCnt = all.filter(p => getM(p.uid).rev).length;
+
+    let html = `
+      <button class="nav-item ${S.nav==='all'?'active':''}" data-nav="all">
+        <span>All</span><span class="nav-cnt">${cd(all)}/${all.length}</span>
+      </button>
+      <button class="nav-hdr" data-toggle="cses">
+        <span>${S.csesOpen ? '▾' : '▸'} CSES</span><span class="nav-cnt">${cd(cses)}/${cses.length}</span>
+      </button>
+    `;
+    if (S.csesOpen) {
+      CSES_SECS.forEach((name, i) => {
+        const sub = cses.filter(p => p.sec === i);
+        const br = i === CSES_SECS.length - 1 ? '└─' : '├─';
+        html += `
+          <button class="nav-item nav-sub ${S.nav===`cses:${i}`?'active':''}" data-nav="cses:${i}">
+            <span>${br} ${esc(name)}</span><span class="nav-cnt">${cd(sub)}/${sub.length}</span>
+          </button>`;
+      });
+    }
+
+    html += `
+      <button class="nav-hdr" data-toggle="cp31">
+        <span>${S.cp31Open ? '▾' : '▸'} CP-31</span><span class="nav-cnt">${cd(STATIC_CP31)}/${STATIC_CP31.length}</span>
+      </button>
+    `;
+    if (S.cp31Open) {
+      CP31_RATS.forEach((r, i) => {
+        const sub = STATIC_CP31.filter(p => p.rating === r);
+        const br = i === CP31_RATS.length - 1 ? '└─' : '├─';
+        html += `
+          <button class="nav-item nav-sub ${S.nav===`cp31:${r}`?'active':''}" data-nav="cp31:${r}">
+            <span>${br} ${r}</span><span class="nav-cnt">${cd(sub)}/${sub.length}</span>
+          </button>`;
+      });
+    }
+
+    html += `
+      <button class="nav-item ${S.nav==='cf'?'active':''}" data-nav="cf" style="margin-top:4px;">
+        <span>Codeforces</span><span class="nav-cnt">${cd(cf)}/${cf.length}</span>
+      </button>
+      <div class="nav-div">────────────────────</div>
+      <button class="nav-item ${S.nav==='bm'?'active':''}" data-nav="bm">
+        <span>Bookmarked ★</span><span class="nav-cnt">${bmCnt}</span>
+      </button>
+      <button class="nav-item ${S.nav==='rev'?'active':''}" data-nav="rev">
+        <span>Revisit REV</span><span class="nav-cnt">${revCnt}</span>
+      </button>
+    `;
+    $('navTree').innerHTML = html;
+  }
+
+  function renderStats() {
+    const all = allProblems();
+    let solved = 0, solo = 0, rev = 0, bm = 0;
+    for (const p of all) {
+      const m = getM(p.uid);
+      if (m.done) { solved++; if (m.method === 'solo') solo++; }
+      if (m.rev) rev++;
+      if (m.bm) bm++;
+    }
+    $('stSolved').textContent = `${solved}/${all.length}`;
+    $('stSolo').textContent = solved ? `${Math.round(solo / solved * 100)}%` : '0%';
+    $('stRevBm').textContent = `${rev} / ${bm}`;
+
+    const glyphs = ['·', '░', '▒', '▓', '█'];
+    const now = new Date();
+    let str = '', tot = 0;
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(now); d.setDate(now.getDate() - i);
+      const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const c = S.act[k] || 0; tot += c;
+      str += glyphs[c === 0 ? 0 : c === 1 ? 1 : c === 2 ? 2 : c <= 4 ? 3 : 4];
+    }
+    $('asciiHeat').textContent = str;
+    $('asciiHeat').title = `30-day activity: ${tot} solves`;
+  }
+
+  function getNavProblems() {
+    if (S.nav === 'all') return allProblems();
+    if (S.nav.startsWith('cses:')) return allCses().filter(p => p.sec === Number(S.nav.slice(5)));
+    if (S.nav.startsWith('cp31:')) return STATIC_CP31.filter(p => p.rating === Number(S.nav.slice(5)));
+    if (S.nav === 'cf') return allCustomCf();
+    if (S.nav === 'bm') return allProblems().filter(p => getM(p.uid).bm);
+    if (S.nav === 'rev') return allProblems().filter(p => getM(p.uid).rev);
+    return allProblems();
+  }
+
+  function renderList() {
+    let title = 'All';
+    if (S.nav.startsWith('cses:')) title = `CSES / ${CSES_SECS[Number(S.nav.slice(5))]}`;
+    else if (S.nav.startsWith('cp31:')) title = `CP-31 / ${S.nav.slice(5)}`;
+    else if (S.nav === 'cf') title = 'Codeforces';
+    else if (S.nav === 'bm') title = 'Bookmarked ★';
+    else if (S.nav === 'rev') title = 'Revisit';
+    $('centerTitle').textContent = title;
+
+    document.querySelectorAll('#filterBar .f-btn').forEach(b => b.classList.toggle('active', b.dataset.f === S.filter));
+
+    const q = $('searchInput').value.trim().toLowerCase();
+    const list = getNavProblems().filter(p => {
+      const m = getM(p.uid);
+      if (S.filter === 'TODO' && m.done) return false;
+      if (S.filter === 'DONE' && !m.done) return false;
+      if (S.filter === 'SOLO' && m.method !== 'solo') return false;
+      if (S.filter === 'EDIT' && m.method !== 'edit') return false;
+      if (S.filter === 'REV' && !m.rev) return false;
+      if (S.filter === 'BM' && !m.bm) return false;
+      if (q) {
+        const hay = `${p.id} ${p.title} ${mergedTags(p).join(' ')} ${p.summary} ${m.idea||''} ${m.bugs||''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    visibleList = list;
+    if (!list.length) {
+      $('probList').innerHTML = `<div class="empty-msg">NO MATCHING PROBLEMS</div>`;
+      return;
+    }
+
+    $('probList').innerHTML = list.map(p => {
+      const m = getM(p.uid);
+      const badge = p.rating ? String(p.rating) : (p.src === 'cses' ? CSES_SECS[p.sec].slice(0, 4).toUpperCase() : 'CF');
+      return `
+        <div class="prob-row ${p.uid === selectedUid ? 'selected' : ''}" data-uid="${esc(p.uid)}">
+          <button class="t-chk ${m.done ? 'on' : ''}" data-act="done">${m.done ? '[x]' : '[ ]'}</button>
+          <span class="p-id">${esc(p.id)}</span>
+          <div class="p-main">
+            <span class="p-title">${esc(p.title)}</span>
+            <span class="p-badge">${esc(badge)}</span>
+            ${hasNote(p.uid) ? '<span class="p-note-mk" title="Has notes">¶</span>' : ''}
+          </div>
+          <div class="p-ops">
+            <button class="t-bm ${m.bm ? 'on' : ''}" data-act="bm" title="Bookmark">${m.bm ? '★' : '☆'}</button>
+            <button class="pill-btn ${m.method==='solo'?'on-solo':''}" data-act="solo">SOLO</button>
+            <button class="pill-btn ${m.method==='edit'?'on-edit':''}" data-act="edit">EDIT</button>
+            <button class="pill-btn ${m.rev?'on-rev':''}" data-act="rev">REV</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderInspector() {
+    const p = selectedUid ? findProb(selectedUid) : null;
+    if (!p) {
+      $('inspEmpty').classList.remove('hidden');
+      $('inspWrap').classList.add('hidden');
+      return;
+    }
+    $('inspEmpty').classList.add('hidden');
+    $('inspWrap').classList.remove('hidden');
+
+    const m = getM(p.uid);
+    const srcLabel = p.src === 'cses' ? `CSES · ${CSES_SECS[p.sec]}` : p.src === 'cp31' ? `CP-31 · ${p.rating}` : `CODEFORCES · ${p.rating || 'UNRATED'}`;
+    $('inspTitle').textContent = `${p.id} — ${p.title}`;
+    $('inspMeta').textContent = srcLabel;
+    $('inspDelBtn').classList.toggle('hidden', !p.custom);
+
+    $('inspCtrl').innerHTML = `
+      <button class="t-chk ${m.done ? 'on' : ''}" data-iact="done">${m.done ? '[x] DONE' : '[ ] TODO'}</button>
+      <button class="insp-bm ${m.bm ? 'on' : ''}" data-iact="bm" title="Bookmark">${m.bm ? '★' : '☆'}</button>
+      <button class="pill-btn ${m.method==='solo'?'on-solo':''}" data-iact="solo">SOLO</button>
+      <button class="pill-btn ${m.method==='edit'?'on-edit':''}" data-iact="edit">EDIT</button>
+      <button class="pill-btn ${m.rev?'on-rev':''}" data-iact="rev">REV</button>
+    `;
+
+    $('lnkProb').href = p.url;
+    $('lnkSub').href = p.subUrl;
+
+    // Statement & Constraints
+    $('stLimits').textContent = p.limits;
+    $('stTags').textContent = mergedTags(p).join(', ') || '—';
+    $('stSummary').textContent = m.custStmt?.trim() ? `${p.summary}\n\n${m.custStmt.trim()}` : p.summary;
+    $('stConstraints').textContent = p.constraints;
+    $('stCustomEdit').classList.toggle('hidden', !p.custom);
+
+    const cached = S.stmtCache[p.uid];
+    $('btnClrCache').classList.toggle('hidden', !cached);
+    $('stFullWrap').classList.toggle('hidden', !cached);
+    if (cached) $('stFullBody').textContent = cached;
+
+    // Mode tabs
+    document.querySelectorAll('#modeTabs button').forEach(b => b.classList.toggle('active', b.dataset.m === S.inspMode));
+    $('pnlStmt').classList.toggle('hidden', S.inspMode === 'nb');
+    $('pnlNb').classList.toggle('hidden', S.inspMode === 'stmt');
+
+    // Sync inputs safely
+    const sync = (id, val) => { const el = $(id); if (document.activeElement !== el) el.value = val || ''; };
+    sync('fIdea', m.idea);
+    sync('fBugs', m.bugs);
+    sync('fComp', m.comp);
+    sync('fTags', m.tags);
+    sync('fCode', m.code);
+    sync('fCustStmt', m.custStmt);
+
+    if (!TM.run && TM.uid !== p.uid) { TM.uid = p.uid; resetTimer(false); }
+  }
+
+  /* =========================================================================
+     6. LIVE STATEMENT FETCHER (CORS-SAFE PROXY + CACHE)
+     ========================================================================= */
+  async function fetchFullStatement() {
+    const p = selectedUid ? findProb(selectedUid) : null;
+    if (!p) return;
+    const st = $('fetchStat'), btn = $('btnFetchFull');
+    btn.disabled = true; st.textContent = 'FETCHING...';
+
+    const proxies = [
+      u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      u => `https://corsproxy.io/?${encodeURIComponent(u)}`
+    ];
+
+    let html = null;
+    for (const mk of proxies) {
+      try {
+        const res = await fetch(mk(p.url));
+        if (res.ok) { html = await res.text(); if (html && html.length > 200) break; }
+      } catch {}
+    }
+
+    btn.disabled = false;
+    if (!html) {
+      st.textContent = 'OFFLINE / RATE-LIMITED';
+      toast('FETCH FAILED — USE [↗ PROBLEM]');
+      return;
+    }
+
+    try {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script,style,noscript,iframe').forEach(el => el.remove());
+      let text = '';
+      if (p.src === 'cses') {
+        const node = doc.querySelector('.md') || doc.querySelector('.content');
+        text = node ? node.innerText : '';
+      } else {
+        const node = doc.querySelector('.problem-statement');
+        text = node ? node.innerText : '';
+      }
+      text = text.replace(/\n{3,}/g, '\n\n').trim();
+      if (!text || text.length < 40) throw new Error('EMPTY');
+      S.stmtCache[p.uid] = text;
+      saveState();
+      st.textContent = 'CACHED';
+      renderInspector();
+      toast('STATEMENT CACHED');
+    } catch {
+      st.textContent = 'PARSE BLOCKED (CF CLOUDFLARE)';
+      toast('BLOCKED BY SITE — USE [↗ PROBLEM]');
+    }
+  }
+
+  /* =========================================================================
+     7. AUTO-UPDATING UPCOMING CF CONTESTS (DIV.2 / DIV.3)
+     ========================================================================= */
+  const isDiv23 = name => /Div\.\s*[23]|Educational|Div\.\s*1\s*\+\s*Div\.\s*2/i.test(name);
+  const fmtCountdown = sec => {
+    if (sec <= 0) return 'LIVE NOW';
+    const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
+    return `T- ${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+  };
+  const fmtLocal = unix => new Date(unix * 1000).toLocaleString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  const fmtDur = sec => `${Math.floor(sec/3600)}h${sec%3600 ? String(Math.floor((sec%3600)/60)).padStart(2,'0')+'m' : ''}`;
+
+  let cfLiveOk = false;
+
+  async function fetchContests(manual = false) {
+    $('cfWStatus').textContent = 'SYNC';
+    try {
+      const res = await fetch('https://codeforces.com/api/contest.list?gym=false');
+      if (!res.ok) throw new Error('HTTP');
+      const data = await res.json();
+      if (data.status !== 'OK') throw new Error('API');
+      const list = (data.result || [])
+        .filter(c => c.phase === 'BEFORE' || c.phase === 'CODING')
+        .sort((a, b) => a.startTimeSeconds - b.startTimeSeconds)
+        .map(c => ({ id: c.id, name: c.name, phase: c.phase, start: c.startTimeSeconds, dur: c.durationSeconds }));
+      S.contests = { ts: Date.now(), list };
+      saveState();
+      cfLiveOk = true;
+      if (manual) toast(`CONTESTS UPDATED (${list.length})`);
+    } catch {
+      cfLiveOk = false;
+      if (manual) toast('OFFLINE — SHOWING CACHED CONTESTS');
+    }
+    renderContestWidget();
+    if (activeModal === 'contests') buildContestsModal();
+  }
+
+  function renderContestWidget() {
+    $('cfWModeBtn').textContent = S.cfWMode === 'div23' ? 'DIV2/3' : 'ALL';
+    $('cfWStatus').textContent = cfLiveOk ? 'LIVE' : (S.contests.list.length ? 'CACHED' : 'OFFLINE');
+    const nowSec = Math.floor(Date.now() / 1000);
+    let list = (S.contests.list || []).filter(c => c.start + c.dur > nowSec);
+    if (S.cfWMode === 'div23') list = list.filter(c => isDiv23(c.name));
+
+    if (!list.length) {
+      $('cfWBody').innerHTML = `<span class="muted">No upcoming contests cached. Click ↻.</span>`;
+      return;
+    }
+    $('cfWBody').innerHTML = list.slice(0, 4).map(c => {
+      const rem = c.start - nowSec;
+      const live = rem <= 0;
+      return `
+        <div class="cf-c-item">
+          <div class="cf-c-name">${esc(c.name)}</div>
+          <div class="cf-c-cd ${live ? 'live' : ''}">${fmtCountdown(rem)}</div>
+          <div class="cf-c-meta"><span>${fmtLocal(c.start)}</span><span>${fmtDur(c.dur)}</span></div>
+          <div class="cf-c-links">
+            <a href="https://codeforces.com/contestRegistration/${c.id}" target="_blank" rel="noopener">[REGISTER]</a>
+            <a href="https://codeforces.com/contest/${c.id}" target="_blank" rel="noopener">[OPEN]</a>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  /* =========================================================================
+     8. 30-MIN TIMER + WEB AUDIO BEEP
+     ========================================================================= */
+  const fmtTime = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 660, 880].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.05, ctx.currentTime + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.12);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.14); o.stop(ctx.currentTime + i * 0.14 + 0.13);
+      });
+    } catch {}
+  }
+
+  function renderTimerUI() {
+    const val = TM.mode === 'cd' ? TM.rem : TM.elap;
+    $('tmClk').textContent = fmtTime(val);
+    $('tmClk').className = 'tm-clk' + (TM.mode === 'cd' && TM.rem === 0 ? ' zero' : TM.mode === 'cd' && TM.rem <= 300 ? ' warn' : '');
+    $('tmModeBtn').textContent = TM.mode === 'cd' ? 'CD' : 'SW';
+    $('tmStartBtn').textContent = TM.run ? 'PAUSE' : 'START';
+    $('tmPlus5Btn').classList.toggle('hidden', TM.mode !== 'cd');
+
+    const pill = $('liveTimerPill');
+    if (TM.run && TM.uid) {
+      const p = findProb(TM.uid);
+      pill.classList.remove('hidden');
+      pill.textContent = `TMR ${fmtTime(val)} · ${p ? p.id : ''}`;
+    } else pill.classList.add('hidden');
+  }
+
+  function startTimer(uid) {
+    if (uid) TM.uid = uid;
+    if (TM.run) return;
+    if (TM.mode === 'cd' && TM.rem <= 0) TM.rem = 1800;
+    TM.run = true;
+    TM.iv = setInterval(() => {
+      if (TM.mode === 'cd') {
+        TM.rem--;
+        if (TM.rem <= 0) { TM.rem = 0; pauseTimer(); beep(); toast('TIMER 00:00 — CHECK EDITORIAL'); }
+      } else TM.elap++;
+      renderTimerUI();
+    }, 1000);
+    renderTimerUI();
+  }
+  function pauseTimer() { TM.run = false; clearInterval(TM.iv); TM.iv = null; renderTimerUI(); }
+  function resetTimer(upd = true) { pauseTimer(); TM.rem = 1800; TM.elap = 0; if (upd) renderTimerUI(); }
+
+  /* =========================================================================
+     9. UTILITIES (COPY, DOWNLOAD, ICS, TOAST)
+     ========================================================================= */
+  function copyText(txt, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(msg || 'COPIED'); }
+    catch { toast('COPY FAILED'); }
+    document.body.removeChild(ta);
+  }
+  function downloadFile(name, content, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = name; a.click(); URL.revokeObjectURL(a.href);
+  }
+  function downloadIcs(c) {
+    const toIcs = u => new Date(u * 1000).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NoteBook//CP//EN', 'BEGIN:VEVENT',
+      `UID:cf-${c.id}@notebook`, `DTSTAMP:${toIcs(Math.floor(Date.now()/1000))}`,
+      `DTSTART:${toIcs(c.start)}`, `DTEND:${toIcs(c.start + c.dur)}`,
+      `SUMMARY:${c.name}`, `URL:https://codeforces.com/contest/${c.id}`,
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    downloadFile(`cf-${c.id}.ics`, ics, 'text/calendar');
+  }
+  let toastTmr = null;
+  function toast(msg) {
+    const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
+    clearTimeout(toastTmr); toastTmr = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  /* =========================================================================
+     10. SIX ASTA-STYLED MODALS
+     ========================================================================= */
+  function openModal(type) {
+    activeModal = type;
+    $('modalBg').classList.remove('hidden');
+    if (type === 'contests') buildContestsModal();
+    if (type === 'random') buildRandomModal();
+    if (type === 'sync') buildSyncModal();
+    if (type === 'add') buildAddModal();
+    if (type === 'md') buildMdModal();
+    if (type === 'data') buildDataModal();
+  }
+  function closeModal() { activeModal = null; $('modalBg').classList.add('hidden'); }
+
+  // 10.1 UPCOMING CONTESTS MODAL
+  let cModalFilter = 'div23';
+  function buildContestsModal() {
+    $('modalTitle').textContent = '[c] Upcoming Codeforces Contests';
+    const nowSec = Math.floor(Date.now() / 1000);
+    let list = (S.contests.list || []).filter(c => c.start + c.dur > nowSec);
+    if (cModalFilter === 'div2') list = list.filter(c => /Div\.\s*2/i.test(c.name) && !/Div\.\s*1/i.test(c.name));
+    else if (cModalFilter === 'div3') list = list.filter(c => /Div\.\s*3/i.test(c.name));
+    else if (cModalFilter === 'div12') list = list.filter(c => /Educational|Div\.\s*1\s*\+\s*Div\.\s*2/i.test(c.name));
+    else if (cModalFilter === 'div23') list = list.filter(c => isDiv23(c.name));
+
+    $('modalBody').innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;">
+        <div class="filter-row" id="cModF">
+          <button class="f-btn ${cModalFilter==='div23'?'active':''}" data-cf="div23">Div. 2+3</button>
+          <button class="f-btn ${cModalFilter==='div2'?'active':''}" data-cf="div2">Div. 2</button>
+          <button class="f-btn ${cModalFilter==='div3'?'active':''}" data-cf="div3">Div. 3</button>
+          <button class="f-btn ${cModalFilter==='div12'?'active':''}" data-cf="div12">Div. 1+2 / Edu</button>
+          <button class="f-btn ${cModalFilter==='all'?'active':''}" data-cf="all">All</button>
+        </div>
+        <button type="button" id="cModRef">[↻ REFRESH]</button>
+      </div>
+      <div id="cModList" style="display:flex; flex-direction:column; gap:8px;">
+        ${list.length ? list.map(c => `
+          <div class="box-sec">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+              <b>${esc(c.name)}</b>
+              <span class="cf-c-cd ${c.start<=nowSec?'live':''}" data-cstart="${c.start}">${fmtCountdown(c.start - nowSec)}</span>
+            </div>
+            <div class="muted" style="font-size:11px;">Start: ${fmtLocal(c.start)} · Duration: ${fmtDur(c.dur)}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a href="https://codeforces.com/contestRegistration/${c.id}" target="_blank" rel="noopener"><button type="button" class="btn-hi">[REGISTER]</button></a>
+              <a href="https://codeforces.com/contest/${c.id}" target="_blank" rel="noopener"><button type="button">[OPEN]</button></a>
+              <button type="button" data-ics="${c.id}">[+ .ICS]</button>
+            </div>
+          </div>
+        `).join('') : '<div class="empty-msg">NO MATCHING UPCOMING CONTESTS</div>'}
+      </div>
+    `;
+    $('modalFoot').innerHTML = `<span class="muted" style="margin-right:auto; font-size:11px;">Status: ${cfLiveOk ? 'LIVE' : 'CACHED'}</span>`;
+    $('cModF').onclick = e => { const b = e.target.closest('[data-cf]'); if (b) { cModalFilter = b.dataset.cf; buildContestsModal(); } };
+    $('cModRef').onclick = () => fetchContests(true);
+    $('cModList').onclick = e => {
+      const b = e.target.closest('[data-ics]'); if (!b) return;
+      const c = (S.contests.list || []).find(x => String(x.id) === b.dataset.ics);
+      if (c) downloadIcs(c);
+    };
+  }
+
+  // 10.2 RANDOM PROBLEM PICKER MODAL
+  function buildRandomModal() {
+    const pk = S.pick;
+    $('modalTitle').textContent = '[r] Random Problem Picker';
+    $('modalBody').innerHTML = `
+      <div class="box-sec">
+        <div class="sec-lbl">Source</div>
+        <div class="chk-wrap">
+          ${[['all','All'],['cses','CSES'],['cp31','CP-31'],['cf','Custom CF']].map(([v,l]) =>
+            `<label><input type="radio" name="pkSrc" value="${v}" ${pk.src===v?'checked':''}> ${l}</label>`).join('')}
+        </div>
+      </div>
+      <div class="box-sec">
+        <div class="sec-lbl"><span>CSES Sections</span><span><a href="#" id="pkCsAll">ALL</a> / <a href="#" id="pkCsNone">NONE</a></span></div>
+        <div class="chk-wrap" id="pkCsSecs">
+          ${CSES_SECS.map((n,i) => `<label><input type="checkbox" value="${i}" ${pk.csesSecs.includes(i)?'checked':''}> ${esc(n)}</label>`).join('')}
+        </div>
+      </div>
+      <div class="box-sec">
+        <div class="sec-lbl"><span>CP-31 Ratings</span><span><a href="#" id="pkCpAll">ALL</a> / <a href="#" id="pkCpNone">NONE</a></span></div>
+        <div class="chk-wrap" id="pkCpRats">
+          ${CP31_RATS.map(r => `<label><input type="checkbox" value="${r}" ${pk.cp31Rats.includes(r)?'checked':''}> ${r}</label>`).join('')}
+        </div>
+      </div>
+      <div class="box-sec">
+        <div class="sec-lbl">Status &amp; Custom CF Rating</div>
+        <div class="chk-wrap" id="pkSt">
+          <label><input type="checkbox" value="todo" ${pk.st.todo?'checked':''}> Todo [ ]</label>
+          <label><input type="checkbox" value="edit" ${pk.st.edit?'checked':''}> Solved (Editorial)</label>
+          <label><input type="checkbox" value="rev" ${pk.st.rev?'checked':''}> Revisit</label>
+          <label><input type="checkbox" value="bm" ${pk.st.bm?'checked':''}> Bookmarked ★</label>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px;">
+          <label>CF MIN <input id="pkMin" type="number" step="100" value="${pk.cfMin}" style="width:68px; padding:2px 5px;"></label>
+          <label>CF MAX <input id="pkMax" type="number" step="100" value="${pk.cfMax}" style="width:68px; padding:2px 5px;"></label>
+          <input id="pkTag" value="${esc(pk.tag)}" placeholder="Tag filter..." style="flex:1; padding:3px 6px;">
+          <label><input type="checkbox" id="pkW2" ${pk.weight2x?'checked':''}> 2x Rev/★</label>
+        </div>
+      </div>
+      <div id="pkOut" class="pick-out hidden"></div>
+    `;
+    $('modalFoot').innerHTML = `
+      <span id="pkPool" style="margin-right:auto; font-weight:800;">POOL: 0</span>
+      <button type="button" id="pkRoll" class="btn-hi">[ ROLL ]</button>
+    `;
+
+    const evalPool = () => {
+      pk.src = document.querySelector('input[name="pkSrc"]:checked').value;
+      pk.csesSecs = [...document.querySelectorAll('#pkCsSecs input:checked')].map(c => Number(c.value));
+      pk.cp31Rats = [...document.querySelectorAll('#pkCpRats input:checked')].map(c => Number(c.value));
+      document.querySelectorAll('#pkSt input').forEach(c => pk.st[c.value] = c.checked);
+      pk.cfMin = Number($('pkMin').value) || 0;
+      pk.cfMax = Number($('pkMax').value) || 4000;
+      pk.tag = $('pkTag').value;
+      pk.weight2x = $('pkW2').checked;
+      saveState();
+
+      const tq = pk.tag.trim().toLowerCase();
+      const anySt = Object.values(pk.st).some(Boolean);
+      const pool = allProblems().filter(p => {
+        if (pk.src !== 'all' && p.src !== pk.src) return false;
+        if (p.src === 'cses' && !pk.csesSecs.includes(p.sec)) return false;
+        if (p.src === 'cp31' && !pk.cp31Rats.includes(p.rating)) return false;
+        if (p.src === 'cf' && p.rating && (p.rating < pk.cfMin || p.rating > pk.cfMax)) return false;
+        if (tq && !mergedTags(p).some(t => t.toLowerCase().includes(tq))) return false;
+        if (anySt) {
+          const m = getM(p.uid);
+          const ok = (pk.st.todo && !m.done) || (pk.st.edit && m.method === 'edit') ||
+            (pk.st.rev && m.rev) || (pk.st.bm && m.bm);
+          if (!ok) return false;
+        }
+        return true;
+      });
+      $('pkPool').textContent = `POOL: ${pool.length}`;
+      return pool;
+    };
+
+    $('modalBody').onchange = evalPool;
+    $('modalBody').oninput = evalPool;
+    $('pkCsAll').onclick = e => { e.preventDefault(); document.querySelectorAll('#pkCsSecs input').forEach(c=>c.checked=true); evalPool(); };
+    $('pkCsNone').onclick = e => { e.preventDefault(); document.querySelectorAll('#pkCsSecs input').forEach(c=>c.checked=false); evalPool(); };
+    $('pkCpAll').onclick = e => { e.preventDefault(); document.querySelectorAll('#pkCpRats input').forEach(c=>c.checked=true); evalPool(); };
+    $('pkCpNone').onclick = e => { e.preventDefault(); document.querySelectorAll('#pkCpRats input').forEach(c=>c.checked=false); evalPool(); };
+    $('pkRoll').onclick = () => {
+      const pool = evalPool(), out = $('pkOut');
+      out.classList.remove('hidden');
+      if (!pool.length) { out.innerHTML = `<span class="muted">EMPTY POOL — WIDEN FILTERS</span>`; return; }
+      const bag = [];
+      for (const p of pool) {
+        const m = getM(p.uid);
+        const w = (pk.weight2x && (m.rev || m.bm)) ? 2 : 1;
+        for (let i = 0; i < w; i++) bag.push(p);
+      }
+      const pick = bag[Math.floor(Math.random() * bag.length)];
+      out.innerHTML = `
+        <div><b>${esc(pick.id)} — ${esc(pick.title)}</b></div>
+        <div class="muted" style="font-size:11px;">${esc(pick.limits)} · ${esc(pick.tags)}</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <a href="${esc(pick.url)}" target="_blank" rel="noopener"><button type="button">[↗ PROBLEM]</button></a>
+          <a href="${esc(pick.subUrl)}" target="_blank" rel="noopener"><button type="button">[⚡ SUBMIT]</button></a>
+          <button type="button" id="pkGo" class="btn-hi">[OPEN &amp; START 30M TIMER]</button>
+        </div>
+      `;
+      $('pkGo').onclick = () => {
+        selectedUid = pick.uid; closeModal(); renderAll();
+        TM.mode = 'cd'; TM.rem = 1800; resetTimer(false); startTimer(pick.uid);
+      };
+    };
+    evalPool();
+  }
+
+  // 10.3 CODEFORCES API SYNC MODAL (CP-31 + CUSTOM CF)
+  function buildSyncModal() {
+    $('modalTitle').textContent = '[s] Codeforces API Sync';
+    $('modalBody').innerHTML = `
+      <div class="field">
+        <div class="sec-lbl">Codeforces Handle</div>
+        <input id="syncH" value="${esc(S.handle)}" placeholder="e.g. tourist">
+      </div>
+      <div class="chk-wrap">
+        <label><input type="checkbox" id="syncImp" checked> Import recent attempted-but-unsolved contest problems into Custom CF Log</label>
+      </div>
+      <div id="syncOut" class="box-sec hidden"></div>
+    `;
+    $('modalFoot').innerHTML = `<button type="button" id="syncGo" class="btn-hi">[ SYNC NOW ]</button>`;
+
+    $('syncGo').onclick = async () => {
+      const h = $('syncH').value.trim(); if (!h) { toast('ENTER HANDLE'); return; }
+      S.handle = h; saveState();
+      const out = $('syncOut'), btn = $('syncGo');
+      out.classList.remove('hidden'); out.textContent = `FETCHING SUBMISSIONS FOR ${h}...`;
+      btn.disabled = true;
+      try {
+        const res = await fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(h)}&from=1&count=500`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data.status !== 'OK') throw new Error(data.comment || 'API ERROR');
+
+        const ac = new Set(), failed = new Map();
+        for (const sub of data.result || []) {
+          if (!sub.problem?.contestId || !sub.problem?.index) continue;
+          const id = `${sub.problem.contestId}${sub.problem.index}`;
+          if (sub.verdict === 'OK') ac.add(id);
+          else if (!failed.has(id)) {
+            failed.set(id, {
+              id, title: sub.problem.name || id, rating: sub.problem.rating || null,
+              tags: (sub.problem.tags || []).join(', ')
+            });
+          }
+        }
+
+        let markedCp31 = 0, markedCf = 0, imported = 0;
+        for (const p of STATIC_CP31) {
+          if (ac.has(p.cfId)) {
+            editM(p.uid, m => { if (!m.done) { m.done = true; if (!m.method) m.method = 'solo'; markedCp31++; } });
+          }
+        }
+        for (const p of S.customCf) {
+          if (ac.has(p.id)) {
+            editM(`cf:${p.id}`, m => { if (!m.done) { m.done = true; if (!m.method) m.method = 'solo'; markedCf++; } });
+          }
+        }
+        if ($('syncImp').checked) {
+          const existing = new Set([...S.customCf.map(p => p.id), ...STATIC_CP31.map(p => p.cfId)]);
+          for (const [id, obj] of failed) {
+            if (!ac.has(id) && !existing.has(id)) { S.customCf.unshift(obj); imported++; }
+          }
+        }
+        saveState(); renderAll();
+        out.innerHTML = `<b>SYNC COMPLETE (${esc(h)})</b><br>CP-31 marked solved: <b>${markedCp31}</b> · Custom CF marked solved: <b>${markedCf}</b> · Upsolve candidates imported: <b>${imported}</b>`;
+      } catch (err) {
+        out.innerHTML = `<span style="color:var(--err)">ERROR: ${esc(err.message)}</span>`;
+      } finally { btn.disabled = false; }
+    };
+  }
+
+  // 10.4 ADD PROBLEM MODAL
+  function buildAddModal() {
+    $('modalTitle').textContent = '[+] Add Problem';
+    $('modalBody').innerHTML = `
+      <div class="chk-wrap">
+        <label><input type="radio" name="addT" value="cf" checked> Codeforces</label>
+        <label><input type="radio" name="addT" value="cses"> Custom CSES</label>
+      </div>
+      <div id="addCfBox" class="box-sec">
+        <div class="field"><div class="sec-lbl">ID or URL (auto-parses problem &amp; submit links)</div><input id="aCfId" placeholder="1985C or https://codeforces.com/contest/1985/problem/C"></div>
+        <div style="display:flex; gap:8px;">
+          <div class="field" style="flex:2;"><div class="sec-lbl">Title</div><input id="aCfTitle" placeholder="Good Prefixes"></div>
+          <div class="field" style="flex:1;"><div class="sec-lbl">Rating</div><input id="aCfRat" type="number" step="100" placeholder="1200"></div>
+        </div>
+        <div class="field"><div class="sec-lbl">Tags (comma-separated)</div><input id="aCfTags" placeholder="greedy, prefix sums"></div>
+        <div style="display:flex; gap:8px;">
+          <div class="field" style="flex:1;"><div class="sec-lbl">Limits (optional)</div><input id="aCfLim" placeholder="2.00 s / 256 MB"></div>
+          <div class="field" style="flex:1;"><div class="sec-lbl">Constraints (optional)</div><input id="aCfCon" placeholder="sum n <= 2*10^5"></div>
+        </div>
+        <div class="field"><div class="sec-lbl">Statement Summary (optional)</div><textarea id="aCfSum" placeholder="Brief task summary..."></textarea></div>
+      </div>
+      <div id="addCsBox" class="box-sec hidden">
+        <div style="display:flex; gap:8px;">
+          <div class="field" style="flex:1;"><div class="sec-lbl">CSES Task ID</div><input id="aCsId" placeholder="e.g. 3220"></div>
+          <div class="field" style="flex:2;"><div class="sec-lbl">Section</div><select id="aCsSec">${CSES_SECS.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><div class="sec-lbl">Title</div><input id="aCsTitle" placeholder="Task title"></div>
+        <div class="field"><div class="sec-lbl">Statement Summary (optional)</div><textarea id="aCsSum" placeholder="Brief task summary..."></textarea></div>
+      </div>
+    `;
+    $('modalFoot').innerHTML = `<button type="button" id="addGo" class="btn-hi">[ ADD PROBLEM ]</button>`;
+
+    document.querySelectorAll('input[name="addT"]').forEach(r => r.onchange = () => {
+      const isCf = document.querySelector('input[name="addT"]:checked').value === 'cf';
+      $('addCfBox').classList.toggle('hidden', !isCf);
+      $('addCsBox').classList.toggle('hidden', isCf);
+    });
+
+    $('addGo').onclick = () => {
+      const isCf = document.querySelector('input[name="addT"]:checked').value === 'cf';
+      if (isCf) {
+        const raw = $('aCfId').value.trim(); if (!raw) { toast('ENTER ID OR URL'); return; }
+        const parsed = parseCfInput(raw);
+        if (S.customCf.some(p => p.id === parsed.id)) { toast('ALREADY IN CUSTOM CF'); return; }
+        S.customCf.unshift({
+          id: parsed.id, title: $('aCfTitle').value.trim() || parsed.id,
+          rating: Number($('aCfRat').value) || null, tags: $('aCfTags').value.trim(),
+          limits: $('aCfLim').value.trim(), constraints: $('aCfCon').value.trim(),
+          summary: $('aCfSum').value.trim(), url: parsed.url, subUrl: parsed.subUrl
+        });
+        S.nav = 'cf'; selectedUid = `cf:${parsed.id}`;
+      } else {
+        const id = $('aCsId').value.trim(), title = $('aCsTitle').value.trim(), sec = Number($('aCsSec').value);
+        if (!id || !title) { toast('ENTER ID & TITLE'); return; }
+        S.customCses.push({ sec, id, title, summary: $('aCsSum').value.trim() });
+        S.nav = `cses:${sec}`; selectedUid = `cses:${id}`;
+      }
+      saveState(); renderAll(); closeModal(); toast('PROBLEM ADDED');
+    };
+  }
+
+  // 10.5 MARKDOWN EXPORT MODAL
+  function buildMdModal() {
+    $('modalTitle').textContent = '[m] Markdown Export';
+    $('modalBody').innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <label style="font-size:11px;">SCOPE
+          <select id="mdSc" style="margin-left:4px; padding:3px 6px;">
+            <option value="cur">Current Problem</option>
+            <option value="notes" selected>All with Notes</option>
+            <option value="bm">Bookmarked ★</option>
+            <option value="rev">Revisit</option>
+            <option value="solved">All Solved</option>
+          </select>
+        </label>
+        <label style="font-size:12px;"><input type="checkbox" id="mdCode" checked> Include C++ Code</label>
+      </div>
+      <textarea id="mdPrev" class="code-box" readonly style="min-height:240px;"></textarea>
+    `;
+    $('modalFoot').innerHTML = `
+      <button type="button" id="mdCopy">[ COPY ]</button>
+      <button type="button" id="mdDl" class="btn-hi">[ DOWNLOAD .MD ]</button>
+    `;
+
+    const gen = () => {
+      const sc = $('mdSc').value, inc = $('mdCode').checked;
+      let list = [];
+      if (sc === 'cur') { const p = selectedUid ? findProb(selectedUid) : null; if (p) list = [p]; }
+      else list = allProblems().filter(p => {
+        const m = getM(p.uid);
+        if (sc === 'notes') return hasNote(p.uid);
+        if (sc === 'bm') return m.bm;
+        if (sc === 'rev') return m.rev;
+        if (sc === 'solved') return m.done;
+        return false;
+      });
+      const out = [`# NoteBook Export (${todayStr()}) — ${list.length} problems\n`];
+      for (const p of list) {
+        const m = getM(p.uid), tags = mergedTags(p);
+        out.push(`## ${p.id} — ${p.title}`);
+        out.push(`- Problem: ${p.url} | Submit: ${p.subUrl}`);
+        out.push(`- State: ${m.done ? '[x]' : '[ ]'}${m.method ? ' ' + m.method.toUpperCase() : ''}${m.rev ? ' · REV' : ''}${m.bm ? ' · ★' : ''}`);
+        if (tags.length) out.push(`- Tags: ${tags.map(t => `\`${t}\``).join(', ')}`);
+        if (m.comp) out.push(`- Complexity: \`${m.comp}\``);
+        if (m.idea?.trim()) out.push(`\n### Key Idea\n${m.idea.trim()}`);
+        if (m.bugs?.trim()) out.push(`\n### Bugs & Edge Cases\n${m.bugs.trim()}`);
+        if (inc && m.code?.trim()) out.push(`\n### C++\n\`\`\`cpp\n${m.code.trim()}\n\`\`\``);
+        out.push('\n---\n');
+      }
+      $('mdPrev').value = out.join('\n');
+    };
+    $('mdSc').onchange = gen; $('mdCode').onchange = gen;
+    $('mdCopy').onclick = () => copyText($('mdPrev').value, 'MARKDOWN COPIED');
+    $('mdDl').onclick = () => downloadFile(`notebook-${todayStr()}.md`, $('mdPrev').value, 'text/markdown');
+    gen();
+  }
+
+  // 10.6 DATA & BACKUP MODAL
+  function buildDataModal() {
+    const cacheCnt = Object.keys(S.stmtCache).length;
+    $('modalTitle').textContent = '[d] Data & Backup';
+    $('modalBody').innerHTML = `
+      <div class="box-sec">
+        <div class="sec-lbl">JSON Backup &amp; Restore</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="dExp" class="btn-hi">[ EXPORT .JSON ]</button>
+          <button type="button" id="dImpBtn">[ IMPORT .JSON ]</button>
+          <input type="file" id="dFile" accept=".json" class="hidden">
+        </div>
+      </div>
+      <div class="box-sec">
+        <div class="sec-lbl">Statement Cache (${cacheCnt} cached)</div>
+        <div><button type="button" id="dClrCache">[ CLEAR CACHED STATEMENTS ]</button></div>
+      </div>
+      <div class="box-sec">
+        <div class="sec-lbl">Danger Zone</div>
+        <div id="dResetWrap"><button type="button" id="dResetAsk" class="btn-err">[ RESET ALL PROGRESS ]</button></div>
+      </div>
+    `;
+    $('modalFoot').innerHTML = '';
+
+    $('dExp').onclick = () => { downloadFile(`notebook-backup-${todayStr()}.json`, JSON.stringify(S, null, 2), 'application/json'); toast('JSON EXPORTED'); };
+    $('dImpBtn').onclick = () => $('dFile').click();
+    $('dFile').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!parsed || typeof parsed !== 'object') throw 0;
+          S = { ...defState(), ...parsed };
+          saveState(); renderAll(); closeModal(); toast('JSON IMPORTED');
+        } catch { toast('INVALID JSON FILE'); }
+      };
+      r.readAsText(f);
+    };
+    $('dClrCache').onclick = () => { S.stmtCache = {}; saveState(); renderInspector(); buildDataModal(); toast('STATEMENT CACHE CLEARED'); };
+    $('dResetAsk').onclick = () => {
+      $('dResetWrap').innerHTML = `
+        <div class="confirm-strip">
+          <span><b>⚠ CONFIRM ACTION:</b> Wipe all local progress &amp; notes?</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="dNo">CANCEL</button>
+            <button type="button" id="dYes" class="btn-err">CONFIRM</button>
+          </div>
+        </div>
+      `;
+      $('dNo').onclick = () => buildDataModal();
+      $('dYes').onclick = () => { S = defState(); selectedUid = null; saveState(); renderAll(); closeModal(); toast('ALL DATA RESET'); };
+    };
+  }
+
+  /* =========================================================================
+     11. DELEGATED EVENT LISTENERS & KEYBOARD SHORTCUTS
+     ========================================================================= */
+  $('themeSw').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { S.theme = b.dataset.t; saveState(); renderAll(); } };
+  document.querySelector('.top-actions').addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) openModal(b.dataset.cmd); });
+
+  $('navTree').onclick = e => {
+    const t = e.target.closest('[data-toggle]');
+    if (t) {
+      if (t.dataset.toggle === 'cses') S.csesOpen = !S.csesOpen;
+      if (t.dataset.toggle === 'cp31') S.cp31Open = !S.cp31Open;
+      saveState(); renderNav(); return;
+    }
+    const n = e.target.closest('[data-nav]');
+    if (n) { S.nav = n.dataset.nav; saveState(); renderAll(); }
+  };
+
+  $('cfWModeBtn').onclick = () => { S.cfWMode = S.cfWMode === 'div23' ? 'all' : 'div23'; saveState(); renderContestWidget(); };
+  $('cfWRefBtn').onclick = () => fetchContests(true);
+
+  $('filterBar').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; saveState(); renderList(); } };
+  $('searchInput').oninput = renderList;
+  $('btnClrSearch').onclick = () => { $('searchInput').value = ''; renderList(); };
+
+  $('probList').onclick = e => {
+    const row = e.target.closest('.prob-row'); if (!row) return;
+    const uid = row.dataset.uid;
+    const act = e.target.closest('[data-act]');
+    if (act) {
+      e.stopPropagation();
+      const a = act.dataset.act;
+      if (a === 'done') toggleDone(uid);
+      else if (a === 'bm') toggleBm(uid);
+      else if (a === 'solo') toggleMethod(uid, 'solo');
+      else if (a === 'edit') toggleMethod(uid, 'edit');
+      else if (a === 'rev') toggleRev(uid);
+      return;
+    }
+    selectedUid = uid;
+    $('fetchStat').textContent = '';
+    renderList(); renderInspector();
+  };
+
+  $('inspCtrl').onclick = e => {
+    if (!selectedUid) return;
+    const b = e.target.closest('[data-iact]'); if (!b) return;
+    const a = b.dataset.iact;
+    if (a === 'done') toggleDone(selectedUid);
+    else if (a === 'bm') toggleBm(selectedUid);
+    else if (a === 'solo') toggleMethod(selectedUid, 'solo');
+    else if (a === 'edit') toggleMethod(selectedUid, 'edit');
+    else if (a === 'rev') toggleRev(selectedUid);
+  };
+
+  $('inspDelBtn').onclick = () => {
+    if (!selectedUid) return;
+    if (selectedUid.startsWith('cf:')) S.customCf = S.customCf.filter(p => `cf:${p.id}` !== selectedUid);
+    else S.customCses = S.customCses.filter(p => `cses:${p.id}` !== selectedUid);
+    delete S.meta[selectedUid]; delete S.stmtCache[selectedUid];
+    selectedUid = null; saveState(); renderAll(); toast('DELETED');
+  };
+
+  $('modeTabs').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    S.inspMode = b.dataset.m; saveState(); renderInspector();
+  };
+
+  $('btnFetchFull').onclick = fetchFullStatement;
+  $('btnClrCache').onclick = () => {
+    if (!selectedUid) return;
+    delete S.stmtCache[selectedUid]; saveState(); renderInspector(); toast('CACHE CLEARED');
+  };
+
+  let saveDeb = null;
+  [['fIdea','idea'], ['fBugs','bugs'], ['fComp','comp'], ['fTags','tags'], ['fCode','code'], ['fCustStmt','custStmt']].forEach(([id, key]) => {
+    $(id).addEventListener('input', e => {
+      if (!selectedUid) return;
+      $('saveStat').textContent = '...';
+      clearTimeout(saveDeb);
+      const val = e.target.value, uid = selectedUid;
+      saveDeb = setTimeout(() => {
+        editM(uid, m => { m[key] = val; });
+        $('saveStat').textContent = 'SAVED';
+        renderList();
+        if (key === 'custStmt' || key === 'tags') renderInspector();
+      }, 180);
+    });
+  });
+
+  $('fCode').addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const el = e.target, s = el.selectionStart, end = el.selectionEnd;
+      el.value = el.value.slice(0, s) + '  ' + el.value.slice(end);
+      el.selectionStart = el.selectionEnd = s + 2;
+      el.dispatchEvent(new Event('input'));
+    }
+  });
+  $('btnCopyCode').onclick = () => copyText($('fCode').value, 'CODE COPIED');
+
+  $('tmModeBtn').onclick = () => { TM.mode = TM.mode === 'cd' ? 'sw' : 'cd'; resetTimer(); };
+  $('tmStartBtn').onclick = () => TM.run ? pauseTimer() : startTimer(selectedUid);
+  $('tmResetBtn').onclick = () => resetTimer();
+  $('tmPlus5Btn').onclick = () => { TM.rem += 300; renderTimerUI(); };
+  $('liveTimerPill').onclick = () => { if (TM.uid) { selectedUid = TM.uid; renderAll(); } };
+
+  $('modalClose').onclick = closeModal;
+  $('modalBg').onclick = e => { if (e.target === $('modalBg')) closeModal(); };
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') {
+      if (activeModal) closeModal();
+      else if (typing) e.target.blur();
+      return;
+    }
+    if (typing || activeModal) return;
+
+    if (e.key === '/') { e.preventDefault(); $('searchInput').focus(); return; }
+    if (e.key === 'c' || e.key === 'C') { e.preventDefault(); openModal('contests'); return; }
+    if (e.key === 'r' || e.key === 'R') { e.preventDefault(); openModal('random'); return; }
+    if (e.key === 's' || e.key === 'S') { e.preventDefault(); openModal('sync'); return; }
+    if (e.key === 'm' || e.key === 'M') { e.preventDefault(); openModal('md'); return; }
+    if (e.key === 'd' || e.key === 'D') { e.preventDefault(); openModal('data'); return; }
+    if (e.key === '+') { e.preventDefault(); openModal('add'); return; }
+    if (e.key === '1') { S.inspMode = 'stmt'; saveState(); renderInspector(); return; }
+    if (e.key === '2') { S.inspMode = 'nb'; saveState(); renderInspector(); return; }
+    if (e.key === '3') { S.inspMode = 'split'; saveState(); renderInspector(); return; }
+
+    if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'k' || e.key === 'ArrowUp') {
+      if (!visibleList.length) return;
+      e.preventDefault();
+      const idx = visibleList.findIndex(p => p.uid === selectedUid);
+      const dir = (e.key === 'j' || e.key === 'ArrowDown') ? 1 : -1;
+      const next = idx === -1 ? 0 : Math.max(0, Math.min(visibleList.length - 1, idx + dir));
+      selectedUid = visibleList[next].uid;
+      renderList(); renderInspector();
+      const row = $('probList').querySelector('.prob-row.selected');
+      if (row) row.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+
+    if (!selectedUid) return;
+    if (e.key === 'x') toggleDone(selectedUid);
+    else if (e.key === 'b') toggleBm(selectedUid);
+    else if (e.key === 'e') toggleMethod(selectedUid, 'edit');
+    else if (e.key === 'v') toggleRev(selectedUid);
+  });
+
+  /* =========================================================================
+     12. BOOT & LIVE 1-SECOND CONTEST COUNTDOWN TICKER
+     ========================================================================= */
+  renderAll();
+  renderContestWidget();
+  fetchContests(false);
+  setInterval(() => fetchContests(false), 15 * 60 * 1000);
+  setInterval(() => {
+    renderContestWidget();
+    if (activeModal === 'contests') {
+      const nowSec = Math.floor(Date.now() / 1000);
+      document.querySelectorAll('[data-cstart]').forEach(el => {
+        const rem = Number(el.dataset.cstart) - nowSec;
+        el.textContent = fmtCountdown(rem);
+        el.classList.toggle('live', rem <= 0);
+      });
+    }
+  }, 1000);
+})();
+</script>
+</body>
+</html>
